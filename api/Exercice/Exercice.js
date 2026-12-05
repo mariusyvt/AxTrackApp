@@ -100,3 +100,33 @@ export const deleteExercice = async (seanceId, exerciceId) => {
     throw error;
   }
 };
+
+export const addExerciceSerie = async (exerciceId) => {
+  try {
+    // Récupérer la dernière série pour obtenir les valeurs
+    const lastSerie = await ApiManager.get(
+      `/exercices/${exerciceId}/series/last`
+    );
+
+    // Construire les données pour la nouvelle série
+    const newSerieData = {
+      exercice_id: exerciceId,
+      numero_serie: lastSerie.data ? lastSerie.data.numero_serie + 1 : 1,
+      poids: lastSerie.data ? lastSerie.data.poids : 0,
+      repetitions: lastSerie.data ? lastSerie.data.repetitions : 0,
+    };
+
+    // Faire l'appel API pour créer la nouvelle série
+    const response = await ApiManager.post(
+      `/exercices/${exerciceId}/series`,
+      newSerieData
+    );
+    return response.data;
+  } catch (error) {
+    console.error(
+      "Erreur lors de l'ajout de la série:",
+      error.response?.data || error.message
+    );
+    throw error;
+  }
+};

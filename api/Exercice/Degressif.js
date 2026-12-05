@@ -68,3 +68,39 @@ export const deleteDegressif = async (exerciceId, degressifId) => {
     throw error;
   }
 };
+
+export const updateDegressif = async (exerciceId, degressifId, data) => {
+  try {
+    const response = await ApiManager.patch(
+      `/exercice/${exerciceId}/degressifs/${degressifId}`,
+      data
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Erreur lors de la mise à jour du dégressif:", error);
+    throw error;
+  }
+};
+
+export const addSerieDegressif = async (exerciceId, serieNumero) => {
+  try {
+    // Ajouter le numéro de série dans le body
+    const newDegressifData = {
+      series_degressif: serieNumero,
+      poids_degressif: 0,
+      repetitions_degressif: 0,
+    };
+
+    const response = await ApiManager.post(
+      `/exercice/${exerciceId}/degressif`,
+      newDegressifData
+    );
+    return response.data;
+  } catch (error) {
+    console.error(
+      "Erreur lors de l'ajout du dégressif:",
+      error.response?.data || error.message
+    );
+    throw error;
+  }
+};
