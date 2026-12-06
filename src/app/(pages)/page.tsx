@@ -1,25 +1,85 @@
 "use client";
 
 import { useMemo } from "react";
+import Link from "next/link";
+import { ChevronRight, Timer } from "lucide-react";
 import { useWorkouts } from "@/hooks/useWorkouts";
 import { useAuth } from "@/hooks/useAuth";
+import { useElapsed, useWorkoutSession } from "@/hooks/useWorkoutSession";
 import { DayOfWeek } from "@/types/workout.types";
+import { dateToDay } from "@/utils/days.utils";
+import { formatDuration } from "@/utils/format.utils";
+import PageHeader from "@/components/ui/PageHeader";
+import Section from "@/components/ui/Section";
+import IconBox from "@/components/ui/IconBox";
 import WeekDays from "@/components/home/WeekDays";
+import WorkoutCard from "@/components/workouts/WorkoutCard";
+import Loader from "@/components/Loader";
+
+function RunningSession({ workoutId, name }: { workoutId: number; name: string }) {
+    const elapsed = useElapsed();
+    return (
+        <Link href={`/workouts/${workoutId}`} className="running-session">
+            <IconBox tone="green">
+                <Timer />
+            </IconBox>
+            <span className="running-session__text">
+                <span className="running-session__label">Séance en cours</span>
+                <span className="running-session__name">{name}</span>
+            </span>
+            <span className="running-session__time" role="timer">
+                {formatDuration(elapsed)}
+            </span>
+            <ChevronRight size={20} aria-hidden="true" />
+        </Link>
+    );
+}
 
 export default function HomePage() {
     const { user } = useAuth();
-    const { workouts } = useWorkouts();
+    const { workouts, loading } = useWorkouts();
+    const { session } = useWorkoutSession();
 
     const plannedDays = useMemo(
         () => new Set(workouts.map((w) => w.day_of_week).filter((d): d is DayOfWeek => d !== null)),
         [workouts]
     );
+    // Rendu uniquement côté client (pages protégées) : pas de risque d'écart d'hydratation.
+    const today = dateToDay(new Date());
+    const todayWorkouts = workouts.filter((w) => w.day_of_week === today);
+    const running = session && !session.endedAt ? workouts.find((w) => w.id === session.workoutId) : undefined;
 
     return (
         <main className="page-shell home-page">
-            <h1 className="page-title">Accueil</h1>
-            {user && <p className="home-page__greeting">Salut {user.first_name} !</p>}
-            <WeekDays plannedDays={plannedDays} />
+            <PageHeader root title="Accueil" eyebrow={user ? `Salut ${user.first_name} !` : undefined} />
+
+            <div className="card">
+                <WeekDays plannedDays={plannedDays} />
+            </div>
+
+            {running && <RunningSession workoutId={running.id} name={running.name} />}
+
+            <Section title="Aujourd'hui">
+                {loading ? (
+                    <Loader inline />
+                ) : todayWorkouts.length > 0 ? (
+                    <ul className="list">
+                        {todayWorkouts.map((w) => (
+                            <li key={w.id}>
+                                <WorkoutCard workout={w} />
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <div className="card card--padded home-page__rest">
+                        <p className="home-page__rest-title">Jour de repos</p>
+                        <p className="hint">Aucune séance prévue aujourd&apos;hui.</p>
+                        <Link href="/workouts" className="text-link">
+                            Voir mes séances
+                        </Link>
+                    </div>
+                )}
+            </Section>
         </main>
     );
 }

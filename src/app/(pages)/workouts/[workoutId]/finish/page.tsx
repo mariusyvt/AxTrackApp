@@ -12,12 +12,22 @@ import { computeWorkoutTotals } from "@/utils/workout.utils";
 import { DIFFICULTIES, DifficultyLabel, difficultyToScore } from "@/utils/difficulty.utils";
 import { formatDate, formatDuration, formatWeight } from "@/utils/format.utils";
 import { clearAllCheckedSets } from "@/utils/storage.utils";
-import StackHeader from "@/components/ui/StackHeader";
-import Chip from "@/components/ui/Chip";
+import { CalendarDays, Dumbbell, Repeat, Timer } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
+import Section from "@/components/ui/Section";
+import Segmented from "@/components/ui/Segmented";
+import StatCard from "@/components/ui/StatCard";
+import StickyFooter from "@/components/ui/StickyFooter";
 import ErrorState from "@/components/ui/ErrorState";
 import Loader from "@/components/Loader";
 
 const MAX_DURATION = 86_400;
+
+const DIFFICULTY_OPTIONS = DIFFICULTIES.map((d) => ({
+    value: d.label,
+    label: d.label,
+    hint: { Facile: "Tranquille", Moyen: "Soutenu", Difficile: "À fond" }[d.label],
+}));
 
 export default function FinishWorkoutPage() {
     const router = useRouter();
@@ -74,64 +84,34 @@ export default function FinishWorkoutPage() {
     if (error || !workout) {
         return (
             <main className="page-shell">
-                <StackHeader backHref={`/workouts/${workoutId}`} />
+                <PageHeader title="Récapitulatif" backHref={`/workouts/${workoutId}`} />
                 <ErrorState message={error ?? "Séance introuvable."} onRetry={() => refresh(false)} />
             </main>
         );
     }
 
     return (
-        <main className="page-shell finish-page">
-            <StackHeader
-                title={workout.name}
-                backHref={`/workouts/${workoutId}`}
-                right={
-                    <button type="button" className="header-link" onClick={handleValidate} disabled={submitting}>
-                        Valider
-                    </button>
-                }
-            />
+        <main className="page-shell page-shell--form finish-page">
+            <PageHeader title="Récapitulatif de l'entraînement" eyebrow={workout.name} backHref={`/workouts/${workoutId}`} />
 
-            <h2 className="finish-page__title">Récapitulatif de l&apos;entraînement</h2>
-
-            <dl className="finish-page__stats">
-                <div>
-                    <dt>Durée</dt>
-                    <dd>{formatDuration(duration)}</dd>
+            <Section title="Résumé">
+                <div className="stat-grid">
+                    <StatCard icon={Timer} label="Durée" value={formatDuration(duration)} />
+                    <StatCard icon={Dumbbell} tone="orange" label="Charge soulevée" value={formatWeight(totals.totalWeight)} unit="kg" />
+                    <StatCard icon={Repeat} tone="orange" label="Volume" value={String(totals.volume)} unit="reps" />
+                    <StatCard icon={CalendarDays} label="Date" value={formatDate()} />
                 </div>
-                <div>
-                    <dt>Charge soulevée</dt>
-                    <dd>{formatWeight(totals.totalWeight)}kg</dd>
-                </div>
-                <div>
-                    <dt>Volume</dt>
-                    <dd>{totals.volume}</dd>
-                </div>
-            </dl>
+            </Section>
 
-            <hr className="separator" />
+            <Section title="Difficulté" hint="Comment as-tu trouvé cette séance ?">
+                <Segmented label="Difficulté" options={DIFFICULTY_OPTIONS} value={difficulty} onChange={setDifficulty} />
+            </Section>
 
-            <dl className="finish-page__row">
-                <dt>Date</dt>
-                <dd>{formatDate()}</dd>
-            </dl>
-
-            <hr className="separator" />
-
-            <section className="finish-page__difficulty" aria-labelledby="difficulty-title">
-                <h3 id="difficulty-title" className="finish-page__label">
-                    Difficulté
-                </h3>
-                <div className="finish-page__chips" role="radiogroup" aria-labelledby="difficulty-title">
-                    {DIFFICULTIES.map((d) => (
-                        <Chip key={d.label} label={d.label} selected={difficulty === d.label} onClick={() => setDifficulty(d.label)} />
-                    ))}
-                </div>
-            </section>
-
-            <button type="button" className="button button--primary finish-page__submit" onClick={handleValidate} disabled={submitting}>
-                {submitting ? "Enregistrement…" : "Valider"}
-            </button>
+            <StickyFooter>
+                <button type="button" className="btn btn--primary" onClick={handleValidate} disabled={submitting}>
+                    {submitting ? "Enregistrement…" : "Valider la séance"}
+                </button>
+            </StickyFooter>
         </main>
     );
 }

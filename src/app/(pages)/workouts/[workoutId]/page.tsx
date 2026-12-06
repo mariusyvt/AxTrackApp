@@ -1,33 +1,26 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { Check, Ellipsis, Pencil, Trash } from "lucide-react";
+import { Ellipsis, Pencil, Trash } from "lucide-react";
 import { deleteWorkout } from "@/api/services/workout.service";
 import { getErrorMessage } from "@/api/config/api.config";
 import { useWorkout } from "@/hooks/useWorkout";
-import { useElapsed, useWorkoutSession } from "@/hooks/useWorkoutSession";
+import { useWorkoutSession } from "@/hooks/useWorkoutSession";
 import { useFeedback } from "@/hooks/useFeedback";
 import { invalidateWorkoutsCache } from "@/hooks/useWorkouts";
 import { clearAllCheckedSets } from "@/utils/storage.utils";
-import { formatDuration } from "@/utils/format.utils";
+import { dayToLabel } from "@/utils/days.utils";
 import { hapticTap } from "@/utils/haptics.utils";
-import StackHeader from "@/components/ui/StackHeader";
+import PageHeader from "@/components/ui/PageHeader";
+import Section from "@/components/ui/Section";
 import OptionsSheet from "@/components/ui/OptionsSheet";
-import PlusButton from "@/components/ui/PlusButton";
+import AddButton from "@/components/ui/AddButton";
+import SessionCard from "@/components/workouts/SessionCard";
+import ExerciseItem from "@/components/workouts/ExerciseItem";
 import EmptyState from "@/components/ui/EmptyState";
 import ErrorState from "@/components/ui/ErrorState";
 import Loader from "@/components/Loader";
-
-function Chrono({ running }: { running: boolean }) {
-    const elapsed = useElapsed();
-    return (
-        <p className="workout-detail__timer" aria-label="Durée de la séance" role="timer">
-            {formatDuration(running ? elapsed : 0)}
-        </p>
-    );
-}
 
 export default function WorkoutDetailPage() {
     const router = useRouter();
@@ -97,54 +90,46 @@ export default function WorkoutDetailPage() {
     if (error || !workout) {
         return (
             <main className="page-shell">
-                <StackHeader title="Exercice" backHref="/workouts" />
+                <PageHeader title="Séance" backHref="/workouts" />
                 <ErrorState message={error ?? "Séance introuvable."} onRetry={() => refresh(false)} />
             </main>
         );
     }
 
+    const count = workout.exercises.length;
+    const done = workout.exercises.filter((e) => e.completed).length;
+    const day = dayToLabel(workout.day_of_week);
+
     return (
         <main className="page-shell workout-detail">
-            <StackHeader
+            <PageHeader
                 title={workout.name}
+                eyebrow={workout.category?.name}
+                subtitle={day ? `Chaque ${day.toLowerCase()}` : undefined}
                 backHref="/workouts"
-                right={
-                    <button type="button" className="icon-button" aria-label="Options de la séance" onClick={() => setMenuOpen(true)}>
-                        <Ellipsis size={24} />
+                actions={
+                    <button type="button" className="circle-btn" aria-label="Options de la séance" onClick={() => setMenuOpen(true)}>
+                        <Ellipsis size={20} />
                     </button>
                 }
             />
 
-            {workout.exercises.length === 0 ? (
-                <EmptyState message="Aucun exercice enregistré pour le moment." />
-            ) : (
-                <>
-                    <div className="workout-detail__bar">
-                        <h2 className="workout-detail__heading">Exercice</h2>
-                        <button
-                            type="button"
-                            className={`workout-detail__session ${running ? "workout-detail__session--running" : ""}`}
-                            onClick={running ? handleFinish : handleStart}
-                        >
-                            {running ? "Terminer" : "Commencer"}
-                        </button>
-                    </div>
-                    <Chrono running={running} />
+            <SessionCard running={running} onStart={handleStart} onFinish={handleFinish} disabled={count === 0 && !running} />
 
-                    <ul className="workout-detail__list">
-                        {workout.exercises.map((exercise) => (
+            <Section title="Exercices" aside={count > 0 ? (running ? `${done}/${count} terminés` : `${count}`) : undefined}>
+                {count === 0 ? (
+                    <EmptyState title="Aucun exercice" message="Aucun exercice enregistré pour le moment." />
+                ) : (
+                    <ul className="list">
+                        {workout.exercises.map((exercise, i) => (
                             <li key={exercise.id}>
-                                <Link href={`/exercises/${exercise.id}`} className="exercise-item">
-                                    <span className="exercise-item__name">{exercise.name}</span>
-                                    {exercise.completed && <Check className="exercise-item__done" size={28} aria-label="Terminé" />}
-                                </Link>
+                                <ExerciseItem exercise={exercise} index={i} />
                             </li>
                         ))}
                     </ul>
-                </>
-            )}
-
-            <PlusButton href={`/workouts/${workoutId}/exercises/new`} label="Nouvel exercice" />
+                )}
+                <AddButton href={`/workouts/${workoutId}/exercises/new`} label="Ajouter un exercice" />
+            </Section>
 
             <OptionsSheet
                 open={menuOpen}
