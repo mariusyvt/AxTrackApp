@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Ellipsis, Pencil, Trash } from "lucide-react";
+import { Ellipsis, Pencil, Timer, Trash } from "lucide-react";
 import {
     addSet,
     addSupersetSet,
@@ -16,9 +16,11 @@ import { Exercise, ExerciseSet, SetKind } from "@/types/exercise.types";
 import { useExercise } from "@/hooks/useExercise";
 import { useCheckedSets } from "@/hooks/useCheckedSets";
 import { useFeedback } from "@/hooks/useFeedback";
-import { useWorkoutSession } from "@/hooks/useWorkoutSession";
+import { useElapsed, useWorkoutSession } from "@/hooks/useWorkoutSession";
 import { getActiveIndex, getSupersetNames, groupSetsByNumber } from "@/utils/workout.utils";
 import {
+    formatDateTime,
+    formatDuration,
     formatWeight,
     MAX_REPS,
     parseIntStrict,
@@ -28,11 +30,12 @@ import {
 } from "@/utils/format.utils";
 import { writeCheckedSets } from "@/utils/storage.utils";
 import { hapticTap } from "@/utils/haptics.utils";
-import ExerciseCarousel from "@/components/exercises/ExerciseCarousel";
 import SetRow, { SetCell, SetField, SetStatus } from "@/components/exercises/SetRow";
-import StackHeader from "@/components/ui/StackHeader";
+import SettingTiles from "@/components/exercises/SettingTiles";
+import PageHeader from "@/components/ui/PageHeader";
+import Section from "@/components/ui/Section";
 import OptionsSheet from "@/components/ui/OptionsSheet";
-import PlusButton from "@/components/ui/PlusButton";
+import AddButton from "@/components/ui/AddButton";
 import ErrorState from "@/components/ui/ErrorState";
 import Loader from "@/components/Loader";
 
@@ -52,6 +55,19 @@ const patchRow = (exercise: Exercise, kind: SetKind, rowId: number, field: SetFi
     const list = exercise[listKey] as ExerciseSet[];
     return { ...exercise, [listKey]: list.map((r) => (r.id === rowId ? { ...r, [field]: value } : r)) };
 };
+
+function SessionTimer() {
+    const elapsed = useElapsed();
+    return (
+        <div className="exercise-detail__timer">
+            <Timer size={16} aria-hidden="true" />
+            <span>Séance en cours</span>
+            <span className="exercise-detail__timer-value" role="timer">
+                {formatDuration(elapsed)}
+            </span>
+        </div>
+    );
+}
 
 interface PendingEdit {
     timer: number;
@@ -254,7 +270,7 @@ export default function ExerciseDetailPage() {
     if (error || !exercise) {
         return (
             <main className="page-shell">
-                <StackHeader backHref="/workouts" />
+                <PageHeader title="Exercice" backHref="/workouts" />
                 <ErrorState message={error ?? "Exercice introuvable."} onRetry={() => refresh(false)} />
             </main>
         );
@@ -263,47 +279,58 @@ export default function ExerciseDetailPage() {
     const statusOf = (index: number): SetStatus =>
         activeIndex === -1 || index < activeIndex ? "done" : index === activeIndex ? "active" : "upcoming";
 
+    const doneCount = groups.filter((g) => checkedIds.has(g.set.id)).length;
+    const hasSettings = exercise.settings.some((st) => st.enabled);
+
     return (
-        <main className="exercise-detail">
-            <ExerciseCarousel
-                name={exercise.name}
-                updatedAt={exercise.updated_at}
-                settings={exercise.settings}
-                showTimer={isRunning(exercise.workout_id)}
-                toolbar={
-                    <StackHeader
-                        variant="accent"
-                        backHref={`/workouts/${exercise.workout_id}`}
-                        right={
-                            <button type="button" className="icon-button" aria-label="Options de l'exercice" onClick={() => setMenuOpen(true)}>
-                                <Ellipsis size={24} />
-                            </button>
-                        }
-                    />
+        <main className="page-shell exercise-detail">
+            <PageHeader
+                title={exercise.name}
+                eyebrow="Exercice"
+                subtitle={`Dernière modification : ${formatDateTime(exercise.updated_at)}`}
+                backHref={`/workouts/${exercise.workout_id}`}
+                actions={
+                    <button type="button" className="circle-btn" aria-label="Options de l'exercice" onClick={() => setMenuOpen(true)}>
+                        <Ellipsis size={20} />
+                    </button>
                 }
             />
 
-            <div className="page-shell exercise-detail__body">
-                <h2 className="exercise-detail__name">{exercise.name}</h2>
+            {isRunning(exercise.workout_id) && <SessionTimer />}
 
-                <ul className="exercise-detail__sets" aria-busy={busy}>
-                    {groups.map((group, index) => (
-                        <SetRow
-                            key={group.set.id}
-                            group={group}
-                            status={statusOf(index)}
-                            checked={checkedIds.has(group.set.id)}
-                            getValue={getValue}
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            onToggle={() => handleToggle(group.set.id)}
-                            onDelete={() => handleDeleteGroup(index)}
-                        />
-                    ))}
-                </ul>
+            {hasSettings && (
+                <Section title="Réglages">
+                    <SettingTiles settings={exercise.settings} />
+                </Section>
+            )}
 
-                <PlusButton label="Ajouter une série" onClick={handleAddSet} disabled={busy} />
-            </div>
+            <Section title="Séries" aside={`${doneCount}/${groups.length}`}>
+                <div className="set-table" aria-busy={busy}>
+                    <div className="set-table__head" aria-hidden="true">
+                        <span>Série</span>
+                        <span>Poids</span>
+                        <span>Reps</span>
+                        <span>Fait</span>
+                    </div>
+                    <ul className="set-table__body">
+                        {groups.map((group, index) => (
+                            <SetRow
+                                key={group.set.id}
+                                group={group}
+                                status={statusOf(index)}
+                                checked={checkedIds.has(group.set.id)}
+                                getValue={getValue}
+                                onChange={handleChange}
+                                onBlur={handleBlur}
+                                onToggle={() => handleToggle(group.set.id)}
+                                onDelete={() => handleDeleteGroup(index)}
+                            />
+                        ))}
+                    </ul>
+                </div>
+                <p className="hint">Glisse une série vers la gauche (ou touche son numéro) pour la supprimer.</p>
+                <AddButton label="Ajouter une série" onClick={handleAddSet} disabled={busy} />
+            </Section>
 
             <OptionsSheet
                 open={menuOpen}

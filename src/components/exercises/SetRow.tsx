@@ -1,7 +1,7 @@
 "use client";
 
 import { PointerEvent as ReactPointerEvent, useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { ArrowDownWideNarrow, Check, Zap } from "lucide-react";
 import { ExerciseSet, SetKind } from "@/types/exercise.types";
 import { SetGroup } from "@/utils/workout.utils";
 
@@ -29,10 +29,13 @@ interface SetRowProps {
     onDelete: () => void;
 }
 
-const DELETE_WIDTH = 100;
+const DELETE_WIDTH = 96;
 const DRAG_THRESHOLD = 10;
 
-/** Ligne d'une série : n° / poids / reps / case à cocher, swipe à gauche pour « Supprimer ». */
+/**
+ * Ligne du tableau des séries : n° / poids / reps / coche, puis sous-lignes
+ * dégressif et supersets. Swipe à gauche (ou tap sur le n°) pour « Supprimer ».
+ */
 export default function SetRow({ group, status, checked, getValue, onChange, onBlur, onToggle, onDelete }: SetRowProps) {
     const [offset, setOffset] = useState(0);
     const [dragging, setDragging] = useState(false);
@@ -98,57 +101,66 @@ export default function SetRow({ group, status, checked, getValue, onChange, onB
                 onPointerUp={onPointerEnd}
                 onPointerCancel={onPointerEnd}
             >
-                <button
-                    type="button"
-                    className="set-box set-box--number"
-                    aria-label={`Série ${group.setNumber} : afficher l'action Supprimer`}
-                    aria-expanded={open}
-                    onClick={() => setOffset((o) => (o === 0 ? -DELETE_WIDTH : 0))}
-                >
-                    <span className="set-box__value">{group.setNumber}</span>
-                    <span className="set-box__unit">set</span>
-                </button>
-
-                {(["weight", "reps"] as const).map((field) => (
-                    <div key={field} className="set-row__column">
-                        {cells.map((cell) => {
-                            const inputId = `${cell.kind}-${cell.row.id}-${field}`;
-                            const name = cell.label ?? (cell.kind === "drop-sets" ? "Dégressif" : "Série");
-                            return (
-                                <div key={inputId} className="set-row__cell">
-                                    {cell.label && field === "weight" && <span className="set-row__label">{cell.label}</span>}
-                                    {cell.label && field === "reps" && <span className="set-row__label set-row__label--spacer" aria-hidden="true">{cell.label}</span>}
-                                    <label className="set-box" htmlFor={inputId}>
-                                        <input
-                                            id={inputId}
-                                            className="set-box__input"
-                                            inputMode={field === "weight" ? "decimal" : "numeric"}
-                                            maxLength={7}
-                                            autoComplete="off"
-                                            value={getValue(cell, field)}
-                                            readOnly={checked}
-                                            aria-label={`${name} ${group.setNumber} – ${field === "weight" ? "poids (kg)" : "répétitions"}`}
-                                            onChange={(e) => onChange(cell, field, e.target.value)}
-                                            onBlur={() => onBlur(cell, field)}
-                                        />
-                                        <span className="set-box__unit">{field === "weight" ? "kg" : "reps"}</span>
-                                    </label>
-                                </div>
-                            );
-                        })}
-                    </div>
-                ))}
-
-                <button
-                    type="button"
-                    role="checkbox"
-                    aria-checked={checked}
-                    aria-label={`Série ${group.setNumber} terminée`}
-                    className={`set-row__check ${checked ? "set-row__check--checked" : ""}`}
-                    onClick={onToggle}
-                >
-                    {checked && <Check size={20} />}
-                </button>
+                {cells.map((cell, i) => {
+                    const main = i === 0;
+                    const name = cell.label ?? (cell.kind === "drop-sets" ? "Dégressif" : "Série");
+                    return (
+                        <div key={`${cell.kind}-${cell.row.id}`} className={`set-line ${main ? "" : `set-line--sub set-line--${cell.kind}`}`}>
+                            {!main && <span className="set-line__caption">{name}</span>}
+                            <div className="set-line__grid">
+                                {main ? (
+                                    <button
+                                        type="button"
+                                        className="set-line__number"
+                                        aria-label={`Série ${group.setNumber} : afficher l'action Supprimer`}
+                                        aria-expanded={open}
+                                        onClick={() => setOffset((o) => (o === 0 ? -DELETE_WIDTH : 0))}
+                                    >
+                                        {group.setNumber}
+                                    </button>
+                                ) : (
+                                    <span className="set-line__badge" aria-hidden="true">
+                                        {cell.kind === "drop-sets" ? <ArrowDownWideNarrow size={16} /> : <Zap size={16} />}
+                                    </span>
+                                )}
+                                {(["weight", "reps"] as const).map((field) => {
+                                    const inputId = `${cell.kind}-${cell.row.id}-${field}`;
+                                    return (
+                                        <label key={field} className="set-input" htmlFor={inputId}>
+                                            <input
+                                                id={inputId}
+                                                className="set-input__field"
+                                                inputMode={field === "weight" ? "decimal" : "numeric"}
+                                                maxLength={7}
+                                                autoComplete="off"
+                                                value={getValue(cell, field)}
+                                                readOnly={checked}
+                                                aria-label={`${name} ${group.setNumber} – ${field === "weight" ? "poids (kg)" : "répétitions"}`}
+                                                onChange={(e) => onChange(cell, field, e.target.value)}
+                                                onBlur={() => onBlur(cell, field)}
+                                            />
+                                            <span className="set-input__unit">{field === "weight" ? "kg" : "reps"}</span>
+                                        </label>
+                                    );
+                                })}
+                                {main ? (
+                                    <button
+                                        type="button"
+                                        role="checkbox"
+                                        aria-checked={checked}
+                                        aria-label={`Série ${group.setNumber} terminée`}
+                                        className={`set-line__check ${checked ? "set-line__check--checked" : ""}`}
+                                        onClick={onToggle}
+                                    >
+                                        <Check size={18} strokeWidth={3} />
+                                    </button>
+                                ) : (
+                                    <span aria-hidden="true" />
+                                )}
+                            </div>
+                        </div>
+                    );
+                })}
             </div>
         </li>
     );
