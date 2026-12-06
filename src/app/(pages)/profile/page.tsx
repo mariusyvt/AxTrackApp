@@ -1,10 +1,13 @@
 "use client";
 
-import { Lock, LogOut, MessageSquareMore, Trash, UserRound } from "lucide-react";
+import Link from "next/link";
+import { Lock, LogOut, Mail, MessageSquareMore, Trash, UserRound } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useFeedback } from "@/hooks/useFeedback";
 import { CGU_URL } from "@/utils/constants";
-import ProfileRow from "@/components/profile/ProfileRow";
+import PageHeader from "@/components/ui/PageHeader";
+import Section from "@/components/ui/Section";
+import MenuItem from "@/components/ui/MenuItem";
 
 export default function ProfilePage() {
     const { user, logout } = useAuth();
@@ -20,28 +23,46 @@ export default function ProfilePage() {
         if (ok) await logout();
     };
 
+    const initials = user ? `${user.first_name.charAt(0)}${user.last_name.charAt(0)}`.toUpperCase() : "";
+
     return (
         <main className="page-shell profile-page">
-            <h1 className="page-title">Profil</h1>
+            <PageHeader root title="Profil" />
+
             {user && (
-                <p className="profile-page__name">
-                    {user.first_name} {user.last_name}
-                </p>
+                <div className="profile-card">
+                    <span className="profile-card__avatar" aria-hidden="true">
+                        {initials}
+                    </span>
+                    <span className="profile-card__text">
+                        <span className="profile-card__name">
+                            {user.first_name} {user.last_name}
+                        </span>
+                        <span className="profile-card__email">{user.email}</span>
+                    </span>
+                </div>
             )}
 
-            <div className="profile-group">
-                <ProfileRow label="Données personnelles" icon={UserRound} href="/profile/informations" />
-            </div>
-            <div className="profile-group">
-                <ProfileRow label="Modifier votre mot de passe" icon={Lock} href="/profile/password" />
-            </div>
-            <div className="profile-group">
-                <ProfileRow label="CGU, Politique de Confidentialité" icon={MessageSquareMore} href={CGU_URL} external />
-                <ProfileRow label="Nous contacter" icon={UserRound} href="/profile/contact" />
-            </div>
-            <div className="profile-group">
-                <ProfileRow label="Se déconnecter" icon={LogOut} onClick={handleLogout} danger />
-                <ProfileRow label="Supprimer le compte" icon={Trash} href="/profile/delete" danger />
+            <Section title="Compte">
+                <div className="menu-group">
+                    <MenuItem label="Données personnelles" description="Nom, prénom, date de naissance" icon={UserRound} href="/profile/informations" />
+                    <MenuItem label="Modifier votre mot de passe" description="Sécurité du compte" icon={Lock} href="/profile/password" />
+                </div>
+            </Section>
+
+            <Section title="Aide">
+                <div className="menu-group">
+                    <MenuItem label="CGU, Politique de Confidentialité" icon={MessageSquareMore} href={CGU_URL} external />
+                    <MenuItem label="Nous contacter" icon={Mail} href="/profile/contact" />
+                </div>
+            </Section>
+
+            <div className="stack">
+                <MenuItem label="Se déconnecter" icon={LogOut} onClick={handleLogout} danger />
+                <Link href="/profile/delete" className="btn btn--danger-ghost">
+                    <Trash size={18} aria-hidden="true" />
+                    Supprimer le compte
+                </Link>
             </div>
         </main>
     );

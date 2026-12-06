@@ -7,6 +7,7 @@ import { forgotPassword } from "@/api/services/auth.service";
 import { getErrorMessage } from "@/api/config/api.config";
 import { isValidEmail } from "@/utils/validation.utils";
 import IconInput from "@/components/ui/IconInput";
+import AuthHeader from "@/components/auth/AuthHeader";
 
 export default function ForgotPasswordPage() {
     const [email, setEmail] = useState("");
@@ -34,7 +35,7 @@ export default function ForgotPasswordPage() {
 
     return (
         <div className="auth-page__container">
-            <h1 className="page-title page-title--center">Mot de passe oublié</h1>
+            <AuthHeader title="Mot de passe oublié" />
 
             {sent ? (
                 <p className="form-success" role="status">
@@ -47,8 +48,8 @@ export default function ForgotPasswordPage() {
                         icon={Mail}
                         id="email"
                         type="email"
-                        placeholder="Mail"
-                        aria-label="Mail"
+                        placeholder="ton@email.com"
+                        label="Email"
                         autoComplete="email"
                         autoCapitalize="none"
                         value={email}
@@ -59,7 +60,7 @@ export default function ForgotPasswordPage() {
                             {error}
                         </p>
                     )}
-                    <button className="button button--primary auth-form__submit" type="submit" disabled={submitting}>
+                    <button className="btn btn--primary auth-form__submit" type="submit" disabled={submitting}>
                         Envoyer le lien
                     </button>
                 </form>

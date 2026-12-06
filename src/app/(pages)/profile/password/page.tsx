@@ -6,7 +6,10 @@ import { changePassword } from "@/api/services/user.service";
 import { getErrorMessage, getFieldError } from "@/api/config/api.config";
 import { useFeedback } from "@/hooks/useFeedback";
 import { validatePassword } from "@/utils/validation.utils";
-import StackHeader from "@/components/ui/StackHeader";
+import PageHeader from "@/components/ui/PageHeader";
+import Section from "@/components/ui/Section";
+import Switch from "@/components/ui/Switch";
+import StickyFooter from "@/components/ui/StickyFooter";
 import PasswordInput from "@/components/ui/PasswordInput";
 
 type Field = "current" | "next" | "confirm";
@@ -49,44 +52,59 @@ export default function ChangePasswordPage() {
     };
 
     return (
-        <main className="page-shell password-page">
-            <StackHeader title="Modifier votre mot de passe" backHref="/profile" />
+        <main className="page-shell page-shell--form">
+            <PageHeader title="Mot de passe" eyebrow="Profil" subtitle="Choisis un mot de passe robuste." backHref="/profile" />
 
-            <form className="auth-form" onSubmit={handleSubmit} noValidate>
-                <PasswordInput
-                    id="current_password"
-                    placeholder="Mot de passe actuel"
-                    aria-label="Mot de passe actuel"
-                    autoComplete="current-password"
-                    value={current}
-                    error={errors.current}
-                    onChange={(e) => setCurrent(e.target.value)}
-                />
-                <PasswordInput
-                    id="new_password"
-                    placeholder="Nouveau mot de passe"
-                    aria-label="Nouveau mot de passe"
-                    autoComplete="new-password"
-                    value={next}
-                    error={errors.next}
-                    onChange={(e) => setNext(e.target.value)}
-                />
-                <PasswordInput
-                    id="confirm_password"
-                    placeholder="Confirmer le mot de passe"
-                    aria-label="Confirmer le mot de passe"
-                    autoComplete="new-password"
-                    value={confirm}
-                    error={errors.confirm}
-                    onChange={(e) => setConfirm(e.target.value)}
-                />
+            <form className="page-form" onSubmit={handleSubmit} noValidate>
+                <Section title="Mot de passe actuel">
+                    <div className="card card--padded">
+                        <PasswordInput
+                            id="current_password"
+                            label="Mot de passe actuel"
+                            placeholder="••••••••"
+                            autoComplete="current-password"
+                            value={current}
+                            error={errors.current}
+                            onChange={(e) => setCurrent(e.target.value)}
+                        />
+                    </div>
+                </Section>
 
-                <label className="checkbox">
-                    <input type="checkbox" checked={revokeOthers} onChange={(e) => setRevokeOthers(e.target.checked)} />
-                    <span>Déconnecter mes autres appareils</span>
-                </label>
+                <Section
+                    title="Nouveau mot de passe"
+                    hint="8 à 128 caractères, avec une majuscule, une minuscule, un chiffre et un caractère spécial."
+                >
+                    <div className="card card--padded form-stack">
+                        <PasswordInput
+                            id="new_password"
+                            label="Nouveau mot de passe"
+                            placeholder="••••••••"
+                            autoComplete="new-password"
+                            value={next}
+                            error={errors.next}
+                            onChange={(e) => setNext(e.target.value)}
+                        />
+                        <PasswordInput
+                            id="confirm_password"
+                            label="Confirmer le mot de passe"
+                            placeholder="••••••••"
+                            autoComplete="new-password"
+                            value={confirm}
+                            error={errors.confirm}
+                            onChange={(e) => setConfirm(e.target.value)}
+                        />
+                    </div>
+                </Section>
 
-                <p className="hint">8 à 128 caractères, avec une majuscule, une minuscule, un chiffre et un caractère spécial.</p>
+                <div className="option-card">
+                    <div className="option-card__head">
+                        <label className="option-card__text" htmlFor="revoke_others">
+                            <span className="option-card__title">Déconnecter mes autres appareils</span>
+                            <span className="option-card__description">Ferme les sessions ouvertes ailleurs</span>
+                        </label>
+                        <Switch id="revoke_others" label="Déconnecter mes autres appareils" checked={revokeOthers} onChange={setRevokeOthers} />
+                    </div>
+                </div>
 
                 {formError && (
                     <p className="form-error" role="alert">
@@ -94,9 +112,11 @@ export default function ChangePasswordPage() {
                     </p>
                 )}
 
-                <button type="submit" className="button button--primary" disabled={submitting}>
-                    Enregistrer
-                </button>
+                <StickyFooter>
+                    <button type="submit" className="btn btn--primary" disabled={submitting}>
+                        {submitting ? "Enregistrement…" : "Enregistrer"}
+                    </button>
+                </StickyFooter>
             </form>
         </main>
     );

@@ -6,7 +6,10 @@ import { deleteMe } from "@/api/services/user.service";
 import { getErrorMessage } from "@/api/config/api.config";
 import { useAuth } from "@/hooks/useAuth";
 import { useFeedback } from "@/hooks/useFeedback";
-import StackHeader from "@/components/ui/StackHeader";
+import { TriangleAlert } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
+import Field from "@/components/ui/Field";
+import IconBox from "@/components/ui/IconBox";
 
 const CONFIRMATION_WORD = "SUPPRIMER";
 
@@ -44,31 +47,39 @@ export default function DeleteAccountPage() {
 
     return (
         <main className="page-shell delete-page">
-            <StackHeader title="Supprimer le compte" backHref="/profile" />
+            <PageHeader title="Supprimer le compte" eyebrow="Profil" backHref="/profile" />
 
-            <div className="text-block">
-                <p>La suppression de ton compte est <strong>définitive</strong>. Seront effacés :</p>
-                <ul>
-                    <li>tes informations personnelles ;</li>
-                    <li>toutes tes séances, exercices, séries et réglages ;</li>
-                    <li>l&apos;historique de tes entraînements.</li>
-                </ul>
-                <p>
-                    Pour confirmer, tape <strong>{CONFIRMATION_WORD}</strong> ci-dessous.
-                </p>
+            <div className="danger-card">
+                <IconBox tone="danger">
+                    <TriangleAlert />
+                </IconBox>
+                <div className="text-block">
+                    <p>
+                        La suppression de ton compte est <strong>définitive</strong>. Seront effacés :
+                    </p>
+                    <ul>
+                        <li>tes informations personnelles ;</li>
+                        <li>toutes tes séances, exercices, séries et réglages ;</li>
+                        <li>l&apos;historique de tes entraînements.</li>
+                    </ul>
+                </div>
             </div>
 
-            <form className="delete-page__form" onSubmit={handleSubmit} noValidate>
-                <input
-                    className="field__input field__input--plain"
-                    aria-label={`Tape ${CONFIRMATION_WORD} pour confirmer`}
-                    placeholder={CONFIRMATION_WORD}
-                    autoCapitalize="characters"
-                    autoComplete="off"
-                    value={typed}
-                    onChange={(e) => setTyped(e.target.value)}
-                />
-                <button type="submit" className="button button--danger" disabled={!canDelete || submitting}>
+            <form className="form-stack" onSubmit={handleSubmit} noValidate>
+                <div className="card card--padded">
+                    <Field label={`Tape ${CONFIRMATION_WORD} pour confirmer`} htmlFor="delete-confirm">
+                        <input
+                            id="delete-confirm"
+                            className="text-input"
+                            placeholder={CONFIRMATION_WORD}
+                            autoCapitalize="characters"
+                            autoComplete="off"
+                            value={typed}
+                            onChange={(e) => setTyped(e.target.value)}
+                        />
+                    </Field>
+                </div>
+                <button type="submit" className="btn btn--danger" disabled={!canDelete || submitting}>
                     Supprimer définitivement
                 </button>
             </form>

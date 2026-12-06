@@ -1,59 +1,46 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { Mail, Pencil, UserRound, Calendar } from "lucide-react";
 import { updateMe } from "@/api/services/user.service";
 import { getErrorMessage } from "@/api/config/api.config";
 import { useAuth } from "@/hooks/useAuth";
 import { useFeedback } from "@/hooks/useFeedback";
-import { UpdateUserPayload } from "@/types/user.types";
-import { formatBirthDate } from "@/utils/format.utils";
-import StackHeader from "@/components/ui/StackHeader";
-
-type EditableField = "last_name" | "first_name" | "birth_date";
-
-const FIELDS: { key: EditableField; label: string; icon: typeof UserRound }[] = [
-    { key: "last_name", label: "Nom", icon: UserRound },
-    { key: "first_name", label: "Prénom", icon: UserRound },
-    { key: "birth_date", label: "Date de naissance", icon: Calendar },
-];
+import { UpdateUserPayload, User } from "@/types/user.types";
+import PageHeader from "@/components/ui/PageHeader";
+import Section from "@/components/ui/Section";
+import Field from "@/components/ui/Field";
+import StickyFooter from "@/components/ui/StickyFooter";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-export default function InformationsPage() {
-    const { user, setUser } = useAuth();
+function InformationsForm({ user }: { user: User }) {
+    const { setUser } = useAuth();
     const { alert, toast } = useFeedback();
-    const [editing, setEditing] = useState<EditableField | null>(null);
-    const [value, setValue] = useState("");
+    const [lastName, setLastName] = useState(user.last_name);
+    const [firstName, setFirstName] = useState(user.first_name);
+    const [birthDate, setBirthDate] = useState(user.birth_date ?? "");
     const [saving, setSaving] = useState(false);
 
-    if (!user) return null;
-
-    const startEdit = (field: EditableField) => {
-        setEditing(field);
-        setValue(user[field] ?? "");
-    };
+    const payload: UpdateUserPayload = {};
+    if (lastName.trim() !== user.last_name) payload.last_name = lastName.trim();
+    if (firstName.trim() !== user.first_name) payload.first_name = firstName.trim();
+    if (birthDate !== (user.birth_date ?? "")) payload.birth_date = birthDate || null;
+    const dirty = Object.keys(payload).length > 0;
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
-        if (!editing) return;
-        const trimmed = value.trim();
-        if (editing !== "birth_date" && !trimmed) {
-            await alert(`Le champ « ${FIELDS.find((f) => f.key === editing)?.label} » ne peut pas être vide`, "Erreur");
-            return;
-        }
-        if (editing === "birth_date" && trimmed && trimmed > today()) {
-            await alert("La date de naissance ne peut pas être dans le futur", "Erreur");
-            return;
-        }
-        const payload: UpdateUserPayload =
-            editing === "birth_date" ? { birth_date: trimmed || null } : { [editing]: trimmed };
+        if (!dirty || saving) return;
+        if (!lastName.trim()) return alert("Le champ « Nom » ne peut pas être vide", "Erreur");
+        if (!firstName.trim()) return alert("Le champ « Prénom » ne peut pas être vide", "Erreur");
+        if (birthDate && birthDate > today()) return alert("La date de naissance ne peut pas être dans le futur", "Erreur");
 
         setSaving(true);
         try {
             const res = await updateMe(payload);
             setUser(res.data);
-            setEditing(null);
+            setLastName(res.data.last_name);
+            setFirstName(res.data.first_name);
+            setBirthDate(res.data.birth_date ?? "");
             toast("Informations enregistrées");
         } catch (err) {
             await alert(getErrorMessage(err, "Impossible d'enregistrer les modifications"), "Erreur");
@@ -63,60 +50,70 @@ export default function InformationsPage() {
     };
 
     return (
-        <main className="page-shell informations-page">
-            <StackHeader title="Données personnelles" backHref="/profile" />
-
-            <form className="informations-page__form" onSubmit={handleSubmit} noValidate>
-                {FIELDS.map(({ key, label, icon: Icon }) =>
-                    editing === key ? (
-                        <div key={key} className="info-row info-row--editing">
-                            <Icon className="info-row__icon" size={24} aria-hidden="true" />
+        <form className="page-form" onSubmit={handleSubmit} noValidate>
+            <Section title="Identité">
+                <div className="card card--padded form-stack">
+                    <div className="form-row">
+                        <Field label="Nom" htmlFor="last_name">
                             <input
-                                className="info-row__input"
-                                type={key === "birth_date" ? "date" : "text"}
-                                aria-label={label}
-                                placeholder={label}
-                                value={value}
-                                max={key === "birth_date" ? today() : undefined}
-                                maxLength={key === "birth_date" ? undefined : 100}
-                                autoFocus
-                                onChange={(e) => setValue(e.target.value)}
+                                id="last_name"
+                                className="text-input"
+                                value={lastName}
+                                maxLength={100}
+                                autoComplete="family-name"
+                                onChange={(e) => setLastName(e.target.value)}
                             />
-                        </div>
-                    ) : (
-                        <button key={key} type="button" className="info-row" onClick={() => startEdit(key)}>
-                            <Icon className="info-row__icon" size={24} aria-hidden="true" />
-                            <span className="info-row__text">
-                                <span className="info-row__label">{label}</span>
-                                <span className="info-row__value">
-                                    {key === "birth_date" ? formatBirthDate(user.birth_date) : user[key] || "-"}
-                                </span>
-                            </span>
-                            <Pencil className="info-row__edit" size={22} aria-label={`Modifier ${label}`} />
-                        </button>
-                    )
-                )}
-
-                <div className="info-row info-row--readonly">
-                    <Mail className="info-row__icon" size={24} aria-hidden="true" />
-                    <span className="info-row__text">
-                        <span className="info-row__label">Email</span>
-                        <span className="info-row__value">{user.email}</span>
-                    </span>
-                </div>
-                <p className="hint">L&apos;adresse email ne peut pas être modifiée.</p>
-
-                {editing && (
-                    <div className="informations-page__actions">
-                        <button type="submit" className="button button--primary" disabled={saving}>
-                            Enregistrer
-                        </button>
-                        <button type="button" className="button button--ghost" onClick={() => setEditing(null)}>
-                            Annuler
-                        </button>
+                        </Field>
+                        <Field label="Prénom" htmlFor="first_name">
+                            <input
+                                id="first_name"
+                                className="text-input"
+                                value={firstName}
+                                maxLength={100}
+                                autoComplete="given-name"
+                                onChange={(e) => setFirstName(e.target.value)}
+                            />
+                        </Field>
                     </div>
-                )}
-            </form>
+                    <Field label="Date de naissance" htmlFor="birth_date">
+                        <input
+                            id="birth_date"
+                            type="date"
+                            className="text-input"
+                            value={birthDate}
+                            max={today()}
+                            autoComplete="bday"
+                            onChange={(e) => setBirthDate(e.target.value)}
+                        />
+                    </Field>
+                </div>
+            </Section>
+
+            <Section title="Connexion">
+                <div className="card card--padded">
+                    <Field label="Email" htmlFor="email" hint="L'adresse email ne peut pas être modifiée.">
+                        <input id="email" className="text-input" value={user.email} disabled readOnly />
+                    </Field>
+                </div>
+            </Section>
+
+            <StickyFooter>
+                <button type="submit" className="btn btn--primary" disabled={!dirty || saving}>
+                    {saving ? "Enregistrement…" : "Enregistrer"}
+                </button>
+            </StickyFooter>
+        </form>
+    );
+}
+
+export default function InformationsPage() {
+    const { user } = useAuth();
+    if (!user) return null;
+
+    return (
+        <main className="page-shell page-shell--form">
+            <PageHeader title="Données personnelles" eyebrow="Profil" backHref="/profile" />
+            <InformationsForm user={user} />
         </main>
     );
 }

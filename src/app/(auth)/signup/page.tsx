@@ -9,6 +9,7 @@ import { getErrorMessage, getFieldError } from "@/api/config/api.config";
 import { isValidEmail, validatePassword } from "@/utils/validation.utils";
 import IconInput from "@/components/ui/IconInput";
 import PasswordInput from "@/components/ui/PasswordInput";
+import AuthHeader from "@/components/auth/AuthHeader";
 
 type Field = "last_name" | "first_name" | "email" | "password" | "confirm";
 
@@ -70,15 +71,15 @@ export default function SignUpPage() {
 
     return (
         <div className="auth-page__container">
-            <h1 className="page-title page-title--center">S&apos;inscrire</h1>
+            <AuthHeader title="S'inscrire" subtitle="Crée ton compte pour suivre tes séances." />
 
             <form className="auth-form" onSubmit={handleSubmit} noValidate>
-                <div className="auth-form__row">
+                <div className="form-row">
                     <IconInput
                         icon={UserRound}
                         id="last_name"
-                        placeholder="Nom"
-                        aria-label="Nom"
+                        placeholder="Dupont"
+                        label="Nom"
                         autoComplete="family-name"
                         maxLength={100}
                         value={lastName}
@@ -88,8 +89,8 @@ export default function SignUpPage() {
                     <IconInput
                         icon={UserRound}
                         id="first_name"
-                        placeholder="Prénom"
-                        aria-label="Prénom"
+                        placeholder="Jean"
+                        label="Prénom"
                         autoComplete="given-name"
                         maxLength={100}
                         value={firstName}
@@ -101,8 +102,8 @@ export default function SignUpPage() {
                     icon={Mail}
                     id="email"
                     type="email"
-                    placeholder="Mail"
-                    aria-label="Mail"
+                    placeholder="ton@email.com"
+                    label="Email"
                     autoComplete="email"
                     autoCapitalize="none"
                     value={email}
@@ -111,8 +112,8 @@ export default function SignUpPage() {
                 />
                 <PasswordInput
                     id="password"
-                    placeholder="Mot de passe"
-                    aria-label="Mot de passe"
+                    placeholder="••••••••"
+                    label="Mot de passe"
                     autoComplete="new-password"
                     value={password}
                     error={errors.password}
@@ -120,8 +121,8 @@ export default function SignUpPage() {
                 />
                 <PasswordInput
                     id="confirm"
-                    placeholder="Confirmer le mot de passe"
-                    aria-label="Confirmer le mot de passe"
+                    placeholder="••••••••"
+                    label="Confirmer le mot de passe"
                     autoComplete="new-password"
                     value={confirm}
                     error={errors.confirm}
@@ -134,7 +135,7 @@ export default function SignUpPage() {
                     </p>
                 )}
 
-                <button className="button button--primary auth-form__submit" type="submit" disabled={submitting}>
+                <button className="btn btn--primary auth-form__submit" type="submit" disabled={submitting}>
                     S&apos;inscrire
                 </button>
             </form>

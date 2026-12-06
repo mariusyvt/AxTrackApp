@@ -11,6 +11,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useFeedback } from "@/hooks/useFeedback";
 import IconInput from "@/components/ui/IconInput";
 import PasswordInput from "@/components/ui/PasswordInput";
+import AuthHeader from "@/components/auth/AuthHeader";
 
 function SignInForm() {
     const { login } = useAuth();
@@ -66,7 +67,7 @@ function SignInForm() {
 
     return (
         <div className="auth-page__container">
-            <h1 className="page-title page-title--center">Se connecter</h1>
+            <AuthHeader title="Se connecter" subtitle="Content de te revoir ! Connecte-toi pour reprendre ton entraînement." />
 
             {verified && (
                 <p className="banner banner--success" role="status">
@@ -86,8 +87,8 @@ function SignInForm() {
                     icon={Mail}
                     id="email"
                     type="email"
-                    placeholder="Mail"
-                    aria-label="Mail"
+                    placeholder="ton@email.com"
+                    label="Email"
                     autoComplete="email"
                     autoCapitalize="none"
                     value={email}
@@ -95,8 +96,8 @@ function SignInForm() {
                 />
                 <PasswordInput
                     id="password"
-                    placeholder="Mot de passe"
-                    aria-label="Mot de passe"
+                    placeholder="••••••••"
+                    label="Mot de passe"
                     autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -117,7 +118,7 @@ function SignInForm() {
                     </button>
                 )}
 
-                <button className="button button--primary auth-form__submit" type="submit" disabled={submitting}>
+                <button className="btn btn--primary auth-form__submit" type="submit" disabled={submitting}>
                     {submitting ? "Connexion…" : "Se connecter"}
                 </button>
             </form>

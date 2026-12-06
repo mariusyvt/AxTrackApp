@@ -8,6 +8,7 @@ import { getErrorMessage } from "@/api/config/api.config";
 import { useAuth } from "@/hooks/useAuth";
 import { isValidEmail } from "@/utils/validation.utils";
 import IconInput from "@/components/ui/IconInput";
+import AuthHeader from "@/components/auth/AuthHeader";
 
 export default function VerifyEmailPage() {
     const { user } = useAuth();
@@ -33,7 +34,7 @@ export default function VerifyEmailPage() {
 
     return (
         <div className="auth-page__container">
-            <h1 className="page-title page-title--center">Vérifier l&apos;email</h1>
+            <AuthHeader title="Vérifier l'email" />
 
             {sent ? (
                 <p className="form-success" role="status">
@@ -46,8 +47,8 @@ export default function VerifyEmailPage() {
                         icon={Mail}
                         id="email"
                         type="email"
-                        placeholder="Mail"
-                        aria-label="Mail"
+                        placeholder="ton@email.com"
+                        label="Email"
                         autoComplete="email"
                         autoCapitalize="none"
                         value={email}
@@ -58,7 +59,7 @@ export default function VerifyEmailPage() {
                             {error}
                         </p>
                     )}
-                    <button className="button button--primary auth-form__submit" type="submit" disabled={submitting}>
+                    <button className="btn btn--primary auth-form__submit" type="submit" disabled={submitting}>
                         Renvoyer le lien
                     </button>
                 </form>

@@ -7,6 +7,7 @@ import { resetPassword } from "@/api/services/auth.service";
 import { getErrorMessage } from "@/api/config/api.config";
 import { validatePassword } from "@/utils/validation.utils";
 import PasswordInput from "@/components/ui/PasswordInput";
+import AuthHeader from "@/components/auth/AuthHeader";
 
 function ResetPasswordForm() {
     const token = useSearchParams().get("token") ?? "";
@@ -37,7 +38,7 @@ function ResetPasswordForm() {
     if (!token) {
         return (
             <div className="auth-page__container">
-                <h1 className="page-title page-title--center">Lien invalide</h1>
+                <AuthHeader title="Lien invalide" />
                 <p className="form-error">Ce lien de réinitialisation est incomplet ou a expiré.</p>
                 <p className="auth-page__footer">
                     <Link href="/forgot-password">Demander un nouveau lien</Link>
@@ -48,14 +49,14 @@ function ResetPasswordForm() {
 
     return (
         <div className="auth-page__container">
-            <h1 className="page-title page-title--center">Nouveau mot de passe</h1>
+            <AuthHeader title="Nouveau mot de passe" subtitle="Choisis un nouveau mot de passe pour ton compte." />
 
             {done ? (
                 <>
                     <p className="form-success" role="status">
                         Ton mot de passe a été modifié. Tu peux te connecter.
                     </p>
-                    <Link href="/signin" className="button button--primary auth-form__submit">
+                    <Link href="/signin" className="btn btn--primary auth-form__submit">
                         Se connecter
                     </Link>
                 </>
@@ -63,16 +64,16 @@ function ResetPasswordForm() {
                 <form className="auth-form" onSubmit={handleSubmit} noValidate>
                     <PasswordInput
                         id="password"
-                        placeholder="Nouveau mot de passe"
-                        aria-label="Nouveau mot de passe"
+                        placeholder="••••••••"
+                        label="Nouveau mot de passe"
                         autoComplete="new-password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                     />
                     <PasswordInput
                         id="confirm"
-                        placeholder="Confirmer le mot de passe"
-                        aria-label="Confirmer le mot de passe"
+                        placeholder="••••••••"
+                        label="Confirmer le mot de passe"
                         autoComplete="new-password"
                         value={confirm}
                         onChange={(e) => setConfirm(e.target.value)}
@@ -82,7 +83,7 @@ function ResetPasswordForm() {
                             {error}
                         </p>
                     )}
-                    <button className="button button--primary auth-form__submit" type="submit" disabled={submitting}>
+                    <button className="btn btn--primary auth-form__submit" type="submit" disabled={submitting}>
                         Valider
                     </button>
                 </form>
