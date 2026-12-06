@@ -1,0 +1,114 @@
+# Architecture
+
+## Arborescence
+
+```
+.
+├── public/
+│   ├── icons/                 icônes PWA (any, maskable, apple-touch-icon)
+│   ├── images/                DumbellCross.webp (état vide)
+│   ├── favicon-32.png
+│   ├── manifest.json          manifeste PWA
+│   └── sw.js                  service worker (network-first + /offline)
+├── scripts/generate-icons.mjs génération des icônes depuis le monogramme (sharp)
+└── src/
+    ├── api/
+    │   ├── config/api.config.ts      apiFetch / apiFetchJson, buildApiError, handler 401
+    │   └── services/                 un fichier par domaine
+    │       ├── auth.service.ts       /auth/* (signin, signup, signout, mots de passe, vérification)
+    │       ├── user.service.ts       /users/me
+    │       ├── category.service.ts   /exercise-categories
+    │       ├── workout.service.ts    /workouts, /workouts/:id/sessions
+    │       └── exercise.service.ts   /workouts/:id/exercises, /exercises/:id/*
+    ├── app/
+    │   ├── layout.tsx                polices, metadata, viewport, providers
+    │   ├── AppShell.tsx              bottom navbar et enregistrement du SW (prod)
+    │   ├── (auth)/                   signin, signup, forgot-password, reset-password, verify-email
+    │   ├── (pages)/                  écrans connectés (garde d'authentification dans layout.tsx)
+    │   │   ├── page.tsx              accueil
+    │   │   ├── workouts/…            liste, création, détail, édition, ajout d'exercice, fin de séance
+    │   │   ├── exercises/[exerciseId] détail d'exercice (écran d'entraînement)
+    │   │   └── profile/…             profil, informations, mot de passe, contact, suppression
+    │   └── offline/page.tsx          page hors ligne (précachée par le SW)
+    ├── components/
+    │   ├── ui/                       briques génériques (inputs, en-têtes, sheet, dialog, toast…)
+    │   ├── icons/                    SVG maison (Hand, DumbellCross)
+    │   ├── home/ workouts/ exercises/ profile/   composants métier
+    │   ├── BottomNavbar.tsx
+    │   └── Loader.tsx
+    ├── context/
+    │   ├── AuthContext.tsx           utilisateur courant, login, logout, setUser
+    │   ├── WorkoutSessionContext.tsx séance en cours et chrono (localStorage)
+    │   └── FeedbackContext.tsx       confirm(), alert(), prompt(), toast()
+    ├── fonts/                        MangoGrotesque Medium/SemiBold/Bold/Black
+    ├── hooks/                        useAuth, useFeedback, useWorkoutSession, useWorkouts,
+    │                                 useWorkout, useExercise, useCategories, useCheckedSets
+    ├── middleware.ts                 passif (voir AUTH.md)
+    ├── styles/                       Sass global (voir STYLEGUIDE.md)
+    ├── types/                        types des réponses et payloads de l'API
+    ├── utils/                        fonctions pures, testées
+    └── __tests__/                    tests Vitest (même découpage que src/)
+```
+
+## Flux de données
+
+```
+service (fetch) → hook (état) → page (affichage) → composants
+```
+
+1. **Service** (`src/api/services/*.service.ts`) : fonctions asynchrones sans état. Elles appellent `apiFetchJson` et renvoient `data`, typé.
+2. **Hook** (`src/hooks/use*.ts`) : expose `{ data, loading, error, refresh }`. `refresh(silent)` recharge sans repasser en chargement, après une mutation.
+3. **Page** (`src/app/(pages)/…/page.tsx`, composant client) :
+   - combine les hooks ;
+   - déclenche les mutations via les services ;
+   - affiche les retours via `useFeedback()` (toast, confirmation).
+4. **Composants** : uniquement de la présentation. Ils reçoivent des props et des callbacks.
+
+Les mutations fréquentes (poids et reps d'une série) sont **optimistes** :
+
+- l'état local est modifié immédiatement ;
+- la requête part après un debounce de 300 ms ;
+- en cas d'erreur, l'ancienne valeur est restaurée et un toast s'affiche.
+
+### État persistant côté client
+
+| Clé `localStorage` | Contenu |
+|---|---|
+| `axtrack.active-session` | `{ workoutId, startedAt, … }` de la séance en cours |
+| `axtrack.checked.<exerciseId>` | ids des séries cochées |
+
+Aucun token n'est stocké côté client : la session repose uniquement sur le cookie httpOnly (voir [AUTH.md](AUTH.md)).
+
+## Conventions
+
+- **TypeScript strict**, imports absolus `@/…`.
+- **Types de l'API en snake_case**, comme les réponses (`day_of_week`, `drop_sets`, `updated_at`). Pas de couche de conversion.
+- **Nommage** :
+  - composants en `PascalCase.tsx` ;
+  - hooks en `useXxx.ts` ;
+  - services en `xxx.service.ts` ;
+  - utilitaires en `xxx.utils.ts` ;
+  - types en `xxx.types.ts`.
+- **Logique métier dans `utils/`**, en fonctions pures testées, par exemple :
+  - jours (`days.utils`) ;
+  - poids (`format.utils`) ;
+  - payload d'exercice (`exercise-form.utils`) ;
+  - totaux et regroupement par `set_number` (`workout.utils`) ;
+  - difficulté (`difficulty.utils`).
+- **Styles** :
+  - Sass global, sans CSS Modules ;
+  - classes BEM : `bloc__element--modificateur` (ex. `bottom-nav__link--active`) ;
+  - un partiel par composant ou page, importé dans `main.scss`.
+- **Pas d'`alert()` ni de `confirm()` natifs** : utiliser `useFeedback()`.
+- **Textes de l'interface en français.**
+
+## Ajouter un écran
+
+1. Créer `src/app/(pages)/ma-route/page.tsx` (`"use client"`). La garde d'authentification est héritée de `(pages)/layout.tsx`.
+2. Si de nouvelles données sont nécessaires :
+   - ajouter le type dans `src/types/` ;
+   - ajouter la fonction dans le service du domaine ;
+   - ajouter un hook `useXxx` si l'écran doit charger, gérer une erreur et rafraîchir.
+3. Créer `src/styles/pages/_ma-route.scss` et l'ajouter dans `src/styles/main.scss`.
+4. Si l'écran doit être plein écran, sans bottom navbar, ajouter son motif dans `isBottomNavHidden` (`src/components/BottomNavbar.tsx`) et dans son test.
+5. Si c'est un nouvel onglet, l'ajouter aux liens de `BottomNavbar`.
