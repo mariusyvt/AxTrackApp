@@ -2,15 +2,18 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { ChevronRight, Timer } from "lucide-react";
+import { CalendarCheck, ChevronRight, Dumbbell, Repeat, Timer } from "lucide-react";
 import { useWorkouts } from "@/hooks/useWorkouts";
+import { useWeekStats } from "@/hooks/useWeekStats";
 import { useElapsed, useWorkoutSession } from "@/hooks/useWorkoutSession";
 import { DayOfWeek } from "@/types/workout.types";
 import { dateToDay } from "@/utils/days.utils";
 import { formatDuration } from "@/utils/format.utils";
+import { formatInteger, formatTotalDuration } from "@/utils/stats.utils";
 import PageHeader from "@/components/ui/PageHeader";
 import Section from "@/components/ui/Section";
 import IconBox from "@/components/ui/IconBox";
+import StatCard from "@/components/ui/StatCard";
 import WeekDays from "@/components/home/WeekDays";
 import WorkoutCard from "@/components/workouts/WorkoutCard";
 import Loader from "@/components/Loader";
@@ -36,6 +39,7 @@ function RunningSession({ workoutId, name }: { workoutId: number; name: string }
 export default function HomePage() {
     const { workouts, loading } = useWorkouts();
     const { session } = useWorkoutSession();
+    const { stats } = useWeekStats();
 
     const plannedDays = useMemo(
         () => new Set(workouts.map((w) => w.day_of_week).filter((d): d is DayOfWeek => d !== null)),
@@ -73,6 +77,17 @@ export default function HomePage() {
                     </div>
                 )}
             </Section>
+
+            {stats && (
+                <Section title="Cette semaine">
+                    <div className="stat-grid">
+                        <StatCard icon={CalendarCheck} label="Séances" value={String(stats.count)} />
+                        <StatCard icon={Timer} label="Durée" value={formatTotalDuration(stats.durationSeconds)} />
+                        <StatCard icon={Dumbbell} tone="orange" label="Charge" value={formatInteger(stats.totalWeight)} unit="kg" />
+                        <StatCard icon={Repeat} tone="orange" label="Volume" value={formatInteger(stats.volume)} unit="reps" />
+                    </div>
+                </Section>
+            )}
         </main>
     );
 }

@@ -18,6 +18,8 @@ export interface SupersetDraft {
     name: string;
     weight: string;
     reps: string;
+    /** Édition : nom du superset existant côté API (absent = nouveau superset). */
+    originalName?: string;
 }
 
 export interface MachineSettingDraft {

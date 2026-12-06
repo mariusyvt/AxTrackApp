@@ -4,6 +4,9 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDownWideNarrow, Armchair, Cable, MoveVertical, Pencil, RectangleHorizontal, Shield, X, Zap } from "lucide-react";
 import { createExercise } from "@/api/services/exercise.service";
+import { runExerciseEditPlan } from "@/api/services/exercise-edit.service";
+import { Exercise } from "@/types/exercise.types";
+import { buildExerciseEditPlan, exerciseToForm } from "@/utils/exercise-edit.utils";
 import { getErrorMessage } from "@/api/config/api.config";
 import { useFeedback } from "@/hooks/useFeedback";
 import {
@@ -36,24 +39,32 @@ const MACHINE_SETTING_UI: Record<(typeof MACHINE_SETTINGS)[number], { title: str
     "Réglage Assise": { title: "Assise", icon: MoveVertical },
 };
 
-export default function ExerciseForm({ workoutId }: { workoutId: number }) {
+interface ExerciseFormProps {
+    workoutId: number;
+    /** Exercice existant : passe le formulaire en mode modification. */
+    exercise?: Exercise;
+}
+
+export default function ExerciseForm({ workoutId, exercise }: ExerciseFormProps) {
     const router = useRouter();
     const { alert, toast } = useFeedback();
-    const [form, setForm] = useState<ExerciseFormState>(createEmptyExerciseForm);
+    const [form, setForm] = useState<ExerciseFormState>(() => (exercise ? exerciseToForm(exercise) : createEmptyExerciseForm()));
     /** `null` = fermé, `-1` = ajout, sinon index du superset édité. */
     const [supersetIndex, setSupersetIndex] = useState<number | null>(null);
     const [submitting, setSubmitting] = useState(false);
 
-    const backHref = `/workouts/${workoutId}`;
+    const isEdit = exercise !== undefined;
+    const backHref = isEdit ? `/exercises/${exercise.id}` : `/workouts/${workoutId}`;
     const set = (patch: Partial<ExerciseFormState>) => setForm((f) => ({ ...f, ...patch }));
     const setMachine = (name: string, patch: Partial<{ enabled: boolean; value: number }>) =>
         setForm((f) => ({ ...f, settings: { ...f.settings, [name]: { ...f.settings[name], ...patch } } }));
 
-    const canSubmit = canSubmitExerciseForm(form) && !submitting;
+    const canSubmit = (isEdit ? form.name.trim().length > 0 : canSubmitExerciseForm(form)) && !submitting;
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
         if (!canSubmit) return;
+        if (isEdit) return submitEdit(exercise);
         const result = buildExercisePayload(form);
         if (result.error !== undefined) return alert(result.error, "Erreur");
 
@@ -68,11 +79,27 @@ export default function ExerciseForm({ workoutId }: { workoutId: number }) {
         }
     };
 
+    const submitEdit = async (current: Exercise) => {
+        const plan = buildExerciseEditPlan(current, form);
+        if (plan.error !== undefined) return alert(plan.error, "Erreur");
+        if (plan.ops.length === 0) return router.replace(backHref);
+
+        setSubmitting(true);
+        try {
+            await runExerciseEditPlan(current.id, plan.ops);
+            toast("Exercice modifié");
+            router.replace(backHref);
+        } catch (err) {
+            setSubmitting(false);
+            alert(getErrorMessage(err, "Une erreur est survenue lors de la modification de l'exercice."), "Erreur");
+        }
+    };
+
     const saveSuperset = (draft: SupersetDraft) => {
         const next =
             supersetIndex === -1 || supersetIndex === null
                 ? [...form.supersets, draft]
-                : form.supersets.map((s, i) => (i === supersetIndex ? draft : s));
+                : form.supersets.map((s, i) => (i === supersetIndex ? { ...s, ...draft } : s));
         const error = validateSupersets(next);
         if (error) return alert(error, "Erreur");
         set({ supersets: next });
@@ -81,7 +108,7 @@ export default function ExerciseForm({ workoutId }: { workoutId: number }) {
 
     return (
         <main className="page-shell page-shell--form">
-            <PageHeader title="Nouvel exercice" backHref={backHref} dismiss />
+            <PageHeader title={isEdit ? "Modifier l'exercice" : "Nouvel exercice"} backHref={backHref} dismiss />
 
             <form className="exercise-form" onSubmit={handleSubmit} noValidate>
                 <Section title="Nom">
@@ -99,20 +126,22 @@ export default function ExerciseForm({ workoutId }: { workoutId: number }) {
                     </div>
                 </Section>
 
-                <Section title="Séries">
-                    <div className="metric-grid">
-                        <MetricInput id="sets" label="Séries" value={form.sets} onChange={(v) => set({ sets: sanitizeIntInput(v, 2) })} />
-                        <MetricInput
-                            id="weight"
-                            label="Poids"
-                            unit="kg"
-                            mode="decimal"
-                            value={form.weight}
-                            onChange={(v) => set({ weight: sanitizeWeightInput(v) })}
-                        />
-                        <MetricInput id="reps" label="Reps" value={form.reps} onChange={(v) => set({ reps: sanitizeIntInput(v) })} />
-                    </div>
-                </Section>
+                {!isEdit && (
+                    <Section title="Séries">
+                        <div className="metric-grid">
+                            <MetricInput id="sets" label="Séries" value={form.sets} onChange={(v) => set({ sets: sanitizeIntInput(v, 2) })} />
+                            <MetricInput
+                                id="weight"
+                                label="Poids"
+                                unit="kg"
+                                mode="decimal"
+                                value={form.weight}
+                                onChange={(v) => set({ weight: sanitizeWeightInput(v) })}
+                            />
+                            <MetricInput id="reps" label="Reps" value={form.reps} onChange={(v) => set({ reps: sanitizeIntInput(v) })} />
+                        </div>
+                    </Section>
+                )}
 
                 <Section title="Techniques">
                     <div className="stack">
@@ -231,7 +260,7 @@ export default function ExerciseForm({ workoutId }: { workoutId: number }) {
 
                 <StickyFooter>
                     <button type="submit" className="btn btn--primary" disabled={!canSubmit}>
-                        {submitting ? "Création…" : "Créer l'exercice"}
+                        {isEdit ? (submitting ? "Enregistrement…" : "Enregistrer") : submitting ? "Création…" : "Créer l'exercice"}
                     </button>
                 </StickyFooter>
             </form>

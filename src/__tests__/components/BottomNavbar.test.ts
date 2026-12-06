@@ -8,6 +8,7 @@ describe("isBottomNavHidden", () => {
         expect(isBottomNavHidden("/workouts/3/exercises/new")).toBe(true);
         expect(isBottomNavHidden("/workouts/3/finish")).toBe(true);
         expect(isBottomNavHidden("/exercises/12")).toBe(true);
+        expect(isBottomNavHidden("/exercises/12/edit")).toBe(true);
     });
 
     it("l'affiche sur les onglets et le détail de séance", () => {

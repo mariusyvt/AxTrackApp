@@ -28,6 +28,7 @@
     │   │   ├── page.tsx              accueil
     │   │   ├── workouts/…            liste, création, détail, édition, ajout d'exercice, fin de séance
     │   │   ├── exercises/[exerciseId] détail d'exercice (écran d'entraînement)
+    │   │   ├── exercises/[exerciseId]/edit modification d'exercice
     │   │   └── profile/…             profil, informations, mot de passe, contact, suppression
     │   └── offline/page.tsx          page hors ligne (précachée par le SW)
     ├── components/

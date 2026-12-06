@@ -1,10 +1,14 @@
 import { apiFetchJson } from "@/api/config/api.config";
 import { ApiResponse } from "@/types/api.types";
 import {
+    AddSetPayload,
     CreateExercisePayload,
+    CreateSettingPayload,
     Exercise,
     ExerciseSet,
+    ExerciseSetting,
     PatchExercisePayload,
+    PatchSettingPayload,
     PatchSetPayload,
     SetKind,
     SupersetSet,
@@ -25,8 +29,8 @@ export const deleteExercise = async (id: number) =>
 // --- Séries (sets), drop sets et supersets : même contrat sous /exercises/:id/{kind} ---
 
 /** Ajoute une série en fin de liste ; sans poids/reps, l'API recopie la dernière série. */
-export const addSet = async (exerciseId: number, kind: "sets" | "drop-sets") =>
-    apiFetchJson<ApiResponse<ExerciseSet>>(`/exercises/${exerciseId}/${kind}`, { method: "POST", json: {} });
+export const addSet = async (exerciseId: number, kind: SetKind, payload: AddSetPayload = {}) =>
+    apiFetchJson<ApiResponse<ExerciseSet>>(`/exercises/${exerciseId}/${kind}`, { method: "POST", json: payload });
 
 /** Ajoute une série au superset `name` (poids/reps recopiés de sa dernière série). */
 export const addSupersetSet = async (exerciseId: number, name: string) =>
@@ -43,3 +47,14 @@ export const updateSetRow = async (exerciseId: number, kind: SetKind, setId: num
 
 export const deleteSetRow = async (exerciseId: number, kind: SetKind, setId: number) =>
     apiFetchJson<ApiResponse<unknown>>(`/exercises/${exerciseId}/${kind}/${setId}`, { method: "DELETE" });
+
+// --- Réglages machine ---
+
+export const createSetting = async (exerciseId: number, payload: CreateSettingPayload) =>
+    apiFetchJson<ApiResponse<ExerciseSetting>>(`/exercises/${exerciseId}/settings`, { method: "POST", json: payload });
+
+export const updateSetting = async (exerciseId: number, settingId: number, payload: PatchSettingPayload) =>
+    apiFetchJson<ApiResponse<ExerciseSetting>>(`/exercises/${exerciseId}/settings/${settingId}`, {
+        method: "PATCH",
+        json: payload,
+    });

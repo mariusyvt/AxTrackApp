@@ -29,3 +29,20 @@ export interface ActiveSession {
     /** Timestamp (ms) de l'appui sur « Terminer » : fige le chrono pendant le récapitulatif. */
     endedAt: number | null;
 }
+
+/** Réponse paginée de `GET /sessions`. */
+export interface SessionList {
+    items: WorkoutSessionRecord[];
+    total: number;
+    limit: number;
+    offset: number;
+}
+
+export interface SessionQuery {
+    workout_id?: number;
+    /** `YYYY-MM-DD` ou datetime ISO (inclus). */
+    from?: string;
+    to?: string;
+    limit?: number;
+    offset?: number;
+}

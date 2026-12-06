@@ -45,13 +45,15 @@ Helpers associés :
 | Réinitialisation | `/reset-password?token=` | `POST /auth/reset-password` `{ token, new_password }` |
 | Vérification de l'email | `/verify-email` | `POST /auth/resend-verification` |
 | Session (contexte) | — | `GET /users/me`, `POST /auth/signout` |
-| Accueil | `/` | `GET /workouts` |
+| Accueil | `/` | `GET /workouts`, `GET /sessions?from=<lundi 00:00>&limit=100` (stats de la semaine) |
 | Séances | `/workouts` | `GET /workouts` |
 | Création / édition de séance | `/workouts/new`, `/workouts/[id]/edit` | `GET /exercise-categories`, `POST /workouts`, `GET /workouts/:id`, `PATCH /workouts/:id` |
 | Détail de séance | `/workouts/[id]` | `GET /workouts/:id` (exercices complets inclus), `DELETE /workouts/:id` |
 | Création d'exercice | `/workouts/[id]/exercises/new` | `POST /workouts/:id/exercises` |
-| Détail d'exercice | `/exercises/[id]` | `GET /exercises/:id`, `PATCH /exercises/:id` (`name`, `completed`), `DELETE /exercises/:id`, `POST` / `PATCH` / `DELETE` `/exercises/:id/{sets,drop-sets,supersets}[/:setId]` |
+| Détail d'exercice | `/exercises/[id]` | `GET /exercises/:id`, `PATCH /exercises/:id` (`completed`), `DELETE /exercises/:id`, `POST` / `PATCH` / `DELETE` `/exercises/:id/{sets,drop-sets,supersets}[/:setId]` |
+| Modification d'exercice | `/exercises/[id]/edit` | `GET /exercises/:id` puis, selon les changements : `PATCH /exercises/:id` (`name`), `POST` / `PATCH` / `DELETE` `/exercises/:id/{drop-sets,supersets}[/:setId]`, `POST /exercises/:id/settings`, `PATCH /exercises/:id/settings/:settingId` |
 | Fin de séance | `/workouts/[id]/finish` | `GET /workouts/:id`, `POST /workouts/:id/sessions`, `PATCH /exercises/:id` `{ completed: false }` |
+| Profil (photo) | `/profile` | `PUT /users/me/avatar` (multipart, champ `image` : jpg, png, webp, gif, heic, 15 Mo max ; validé côté client par `validateAvatarFile`), `DELETE /users/me/avatar` |
 | Données personnelles | `/profile/informations` | `PATCH /users/me` `{ first_name?, last_name?, birth_date? }` |
 | Mot de passe | `/profile/password` | `POST /users/me/password` `{ current_password, new_password, revoke_other_sessions }` |
 | Suppression du compte | `/profile/delete` | `DELETE /users/me`, puis déconnexion locale |
@@ -99,6 +101,7 @@ Règles appliquées :
 - Suppression :
   - interdite s'il ne reste qu'une série ;
   - sinon, suppression des lignes de superset, du drop set et de la série du même `set_number`. L'API renumérote.
+- Modification d'un exercice : l'API n'ayant pas de route de mise à jour globale, `buildExerciseEditPlan` (`src/utils/exercise-edit.utils.ts`) calcule la liste des appels (suppressions d'abord, puis renommages/valeurs, puis ajouts) et `runExerciseEditPlan` les exécute dans l'ordre. Les séries de travail se modifient dans le détail.
 - Quand toutes les séries sont cochées, le front envoie `PATCH /exercises/:id { completed: true }`, et `false` si une série est décochée.
 
 ### Fin de séance

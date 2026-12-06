@@ -31,6 +31,7 @@ import { writeCheckedSets } from "@/utils/storage.utils";
 import { hapticTap } from "@/utils/haptics.utils";
 import SetRow, { SetCell, SetField, SetStatus } from "@/components/exercises/SetRow";
 import ExerciseCarousel from "@/components/exercises/ExerciseCarousel";
+import HeaderAvatar from "@/components/profile/HeaderAvatar";
 import PageHeader from "@/components/ui/PageHeader";
 import Section from "@/components/ui/Section";
 import OptionsSheet from "@/components/ui/OptionsSheet";
@@ -66,7 +67,7 @@ export default function ExerciseDetailPage() {
     const { exercise, setExercise, loading, error, refresh } = useExercise(exerciseId);
     const { checked, toggle } = useCheckedSets(exerciseId);
     const { isRunning } = useWorkoutSession();
-    const { alert, confirm, prompt, toast } = useFeedback();
+    const { alert, confirm, toast } = useFeedback();
 
     const [drafts, setDrafts] = useState<Record<string, string>>({});
     const [menuOpen, setMenuOpen] = useState(false);
@@ -211,25 +212,6 @@ export default function ExerciseDetailPage() {
         setBusy(false);
     };
 
-    const handleRename = async () => {
-        if (!exercise) return;
-        const name = await prompt({
-            title: "Renommer l'exercice",
-            message: "Nouveau nom de l'exercice",
-            defaultValue: exercise.name,
-            maxLength: 100,
-            confirmLabel: "Renommer",
-        });
-        if (!name || name === exercise.name) return;
-        try {
-            await updateExercise(exercise.id, { name });
-            await refresh(true);
-            toast("Exercice renommé");
-        } catch (err) {
-            alert(getErrorMessage(err, "Impossible de renommer l'exercice"), "Erreur");
-        }
-    };
-
     const handleDelete = async () => {
         if (!exercise) return;
         const ok = await confirm({
@@ -279,9 +261,12 @@ export default function ExerciseDetailPage() {
                         <Link href={`/workouts/${exercise.workout_id}`} className="exercise-carousel__btn" aria-label="Retour à la séance">
                             <ArrowLeft size={20} />
                         </Link>
-                        <button type="button" className="exercise-carousel__btn" aria-label="Options de l'exercice" onClick={() => setMenuOpen(true)}>
-                            <Ellipsis size={20} />
-                        </button>
+                        <div className="exercise-carousel__actions">
+                            <button type="button" className="exercise-carousel__btn" aria-label="Options de l'exercice" onClick={() => setMenuOpen(true)}>
+                                <Ellipsis size={20} />
+                            </button>
+                            <HeaderAvatar onAccent />
+                        </div>
                     </>
                 }
             />
@@ -320,7 +305,7 @@ export default function ExerciseDetailPage() {
                 onClose={() => setMenuOpen(false)}
                 title="Options de l'exercice"
                 options={[
-                    { label: "Renommer l'exercice", icon: Pencil, onSelect: handleRename },
+                    { label: "Modifier l'exercice", icon: Pencil, onSelect: () => router.push(`/exercises/${exercise.id}/edit`) },
                     { label: "Supprimer l'exercice", icon: Trash, onSelect: handleDelete, destructive: true },
                 ]}
             />

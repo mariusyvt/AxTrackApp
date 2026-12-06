@@ -71,6 +71,8 @@ Conventions : classes **BEM** (`.option-card__title`, `.set-row--active`), pas d
 
 ```
 PageHeader      ← barre (retour / fermer + actions rondes) puis eyebrow vert, titre, sous-titre
+HeaderAvatar    ← photo de profil 40px (initiales sinon) en haut à droite, lien vers /profile ; affichée par PageHeader sauf formulaires (dismiss), pages /profile et récap (avatar={false})
+ProfileHeader   ← grande photo 96px centrée + bouton appareil photo (page Profil)
 Section         ← libellé en petites majuscules (+ compteur à droite, + aide)
   .card         ← boîte #242424, bordure fine, rayon 20
   …

@@ -5,8 +5,8 @@ import { Lock, LogOut, Mail, MessageSquareMore, Trash, UserRound } from "lucide-
 import { useAuth } from "@/hooks/useAuth";
 import { useFeedback } from "@/hooks/useFeedback";
 import { CGU_URL } from "@/utils/constants";
-import PageHeader from "@/components/ui/PageHeader";
 import MenuItem from "@/components/ui/MenuItem";
+import ProfileHeader from "@/components/profile/ProfileHeader";
 
 export default function ProfilePage() {
     const { user, logout } = useAuth();
@@ -22,34 +22,18 @@ export default function ProfilePage() {
         if (ok) await logout();
     };
 
-    const initials = user ? `${user.first_name.charAt(0)}${user.last_name.charAt(0)}`.toUpperCase() : "";
-
     return (
         <main className="page-shell profile-page">
-            <PageHeader root title="Profil" />
-
-            {user && (
-                <div className="profile-card">
-                    <span className="profile-card__avatar" aria-hidden="true">
-                        {initials}
-                    </span>
-                    <span className="profile-card__text">
-                        <span className="profile-card__name">
-                            {user.first_name} {user.last_name}
-                        </span>
-                        <span className="profile-card__email">{user.email}</span>
-                    </span>
-                </div>
-            )}
+            {user && <ProfileHeader user={user} />}
 
             <div className="menu-group">
-                    <MenuItem label="Données personnelles" icon={UserRound} href="/profile/informations" />
-                    <MenuItem label="Modifier votre mot de passe" icon={Lock} href="/profile/password" />
+                <MenuItem label="Données personnelles" icon={UserRound} href="/profile/informations" />
+                <MenuItem label="Modifier votre mot de passe" icon={Lock} href="/profile/password" />
             </div>
 
             <div className="menu-group">
-                    <MenuItem label="CGU, Politique de Confidentialité" icon={MessageSquareMore} href={CGU_URL} external />
-                    <MenuItem label="Nous contacter" icon={Mail} href="/profile/contact" />
+                <MenuItem label="CGU, Politique de Confidentialité" icon={MessageSquareMore} href={CGU_URL} external />
+                <MenuItem label="Nous contacter" icon={Mail} href="/profile/contact" />
             </div>
 
             <div className="stack">

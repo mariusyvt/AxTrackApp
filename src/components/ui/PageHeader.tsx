@@ -1,8 +1,9 @@
 "use client";
 
 import { ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, X } from "lucide-react";
+import HeaderAvatar from "@/components/profile/HeaderAvatar";
 
 interface PageHeaderProps {
     title: string;
@@ -16,11 +17,15 @@ interface PageHeaderProps {
     actions?: ReactNode;
     /** Pages racines (onglets) : titre plus grand, en vert. */
     root?: boolean;
+    /** Photo de profil en haut à droite (par défaut : partout sauf formulaires et pages du profil). */
+    avatar?: boolean;
 }
 
 /** En-tête de page façon Fylt : barre (retour + actions) puis titres. */
-export default function PageHeader({ title, eyebrow, subtitle, backHref, dismiss, actions, root }: PageHeaderProps) {
+export default function PageHeader({ title, eyebrow, subtitle, backHref, dismiss, actions, root, avatar }: PageHeaderProps) {
     const router = useRouter();
+    const pathname = usePathname();
+    const showAvatar = avatar ?? (!dismiss && !pathname.startsWith("/profile"));
 
     const goBack = () => {
         if (!backHref) return;
@@ -31,14 +36,19 @@ export default function PageHeader({ title, eyebrow, subtitle, backHref, dismiss
 
     return (
         <header className={`page-header ${root ? "page-header--root" : ""}`}>
-            {(backHref || actions) && (
+            {(backHref || actions || showAvatar) && (
                 <div className="page-header__bar">
                     {backHref && (
                         <button type="button" className="circle-btn" onClick={goBack} aria-label={dismiss ? "Annuler" : "Retour"}>
                             {dismiss ? <X size={20} /> : <ArrowLeft size={20} />}
                         </button>
                     )}
-                    {actions && <div className="page-header__actions">{actions}</div>}
+                    {(actions || showAvatar) && (
+                        <div className="page-header__actions">
+                            {actions}
+                            {showAvatar && <HeaderAvatar />}
+                        </div>
+                    )}
                 </div>
             )}
             <div className="page-header__titles">

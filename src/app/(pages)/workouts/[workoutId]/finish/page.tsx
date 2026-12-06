@@ -91,7 +91,7 @@ export default function FinishWorkoutPage() {
 
     return (
         <main className="page-shell page-shell--form finish-page">
-            <PageHeader title="Récapitulatif de l'entraînement" backHref={`/workouts/${workoutId}`} />
+            <PageHeader title="Récapitulatif de l'entraînement" backHref={`/workouts/${workoutId}`} avatar={false} />
 
             <div className="stat-grid">
                 <StatCard icon={Timer} label="Durée" value={formatDuration(duration)} />

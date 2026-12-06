@@ -78,7 +78,23 @@ export interface PatchExercisePayload {
 export interface PatchSetPayload {
     weight?: number;
     reps?: number;
+    /** Supersets uniquement : renomme toutes les séries du superset. */
+    name?: string;
 }
 
 /** Type de ligne éditable dans le détail d'un exercice. */
 export type SetKind = "sets" | "drop-sets" | "supersets";
+
+/** Corps de `POST /exercises/:id/{sets,drop-sets,supersets}` (champs absents = recopiés de la dernière série). */
+export interface AddSetPayload {
+    weight?: number;
+    reps?: number;
+    /** Supersets uniquement. */
+    name?: string;
+}
+
+export interface PatchSettingPayload {
+    enabled?: boolean;
+    int_value?: number;
+    string_value?: string;
+}

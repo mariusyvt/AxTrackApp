@@ -17,6 +17,7 @@ const HIDDEN_PATTERNS = [
     /^\/workouts\/[^/]+\/exercises\/new$/,
     /^\/workouts\/[^/]+\/finish$/,
     /^\/exercises\/[^/]+$/,
+    /^\/exercises\/[^/]+\/edit$/,
 ];
 
 export const isBottomNavHidden = (pathname: string) => HIDDEN_PATTERNS.some((re) => re.test(pathname));

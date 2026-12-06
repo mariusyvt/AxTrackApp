@@ -22,3 +22,12 @@ export const changePassword = async (payload: ChangePasswordPayload) =>
     apiFetchJson<ApiResponse<unknown>>("/users/me/password", { method: "POST", json: payload });
 
 export const deleteMe = async () => apiFetchJson<ApiResponse<unknown>>("/users/me", { method: "DELETE" });
+
+/** Envoie la photo de profil (champ `image`) ; l'API la recadre en webp 192×192 et renvoie l'utilisateur. */
+export const uploadAvatar = async (file: File) => {
+    const body = new FormData();
+    body.append("image", file);
+    return apiFetchJson<ApiResponse<User>>("/users/me/avatar", { method: "PUT", body });
+};
+
+export const deleteAvatar = async () => apiFetchJson<ApiResponse<User>>("/users/me/avatar", { method: "DELETE" });

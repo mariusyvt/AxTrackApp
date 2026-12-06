@@ -14,6 +14,12 @@
   display: flex;
   flex-direction: column;
 
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: $spacing-2;
+  }
+
   &__toolbar {
     width: 100%;
     max-width: $content-width;
