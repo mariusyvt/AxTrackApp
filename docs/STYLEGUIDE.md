@@ -1,90 +1,91 @@
 # Guide de style
 
-AxTrack garde son identité d'origine : un **thème sombre unique**, la police **Inter** (partagée avec Fylt), un vert néon pour les accents et un orange pour les actions et les cartes.
+AxTrack reprend la **structure visuelle de Fylt** (cartes arrondies, champs à libellés, menus à pastilles d'icône, sections titrées, action principale collée en bas) mais garde **ses couleurs** : un thème sombre unique, un vert néon pour les accents et un orange pour les actions. La police est **Inter**, comme dans Fylt.
 
 ## Palette (`src/styles/variables.scss`)
 
 | Variable | Valeur | Usage |
 |---|---|---|
-| `$primary` | `#18FF13` | Titres de page, accents, onglet actif, boutons « + », série active |
-| `$secondary` | `#FF3400` | Boutons principaux, cartes séance et exercice, focus, unités |
-| `$background` | `#1A1A1A` | Fond de l'app, texte sur les cartes orange, `theme-color` |
-| `$second-background` | `#242424` | Inputs, lignes de profil, cases de série, sheets |
-| `$today` | `#292929` | Jour courant (WeekDays) |
-| `$placeholder` | `#838383` | Placeholders, onglets inactifs, séries à venir |
-| `$text` | `#DDDDDD` | Texte courant |
-| `$danger` | `#FF3B30` | Actions destructrices (supprimer, déconnexion) |
-| `$chip-selected` | `rgba(255, 52, 0, 0.5)` | Chip de catégorie ou de difficulté sélectionnée |
+| `$primary` | `#18FF13` | Accents, onglet actif, switch activé, coches, série active, titres des onglets |
+| `$secondary` | `#FF3400` | Bouton principal, sélection (chips, segments), focus des champs, unités |
+| `$background` | `#1A1A1A` | Fond de l'app, `theme-color` |
+| `$card` (`$second-background`) | `#242424` | Cartes, champs, menus, sheets |
+| `$card-raised` | `#2E2E2E` | Éléments posés sur une carte (n° de série, boutons ronds) |
+| `$muted` (`$placeholder`) | `#838383` | Libellés, descriptions, placeholders, onglets inactifs |
+| `$text` / `$text-strong` | `#DDDDDD` / `#F5F5F5` | Texte courant / titres et valeurs |
+| `$danger` | `#FF3B30` | Actions destructrices |
+| `$primary-soft`, `$secondary-soft`, `$danger-soft` | teintes à 12–14 % | Fond des pastilles d'icône, sélection, bannières |
+| `$border` / `$border-strong` | blanc à 8 % / 16 % | Bordure des cartes / des champs |
 
 `color-scheme: dark` est déclaré, et `<meta name="theme-color" content="#1A1A1A">`.
 
 ## Typographie
 
-La police est **Inter**, la même que dans Fylt. Elle est chargée par `next/font/google` dans `src/app/layout.tsx` (sous-ensemble latin, graisses 400 à 900), puis exposée dans la variable CSS `--font-inter`. Les fichiers sont auto-hébergés au build, donc aucune requête ne part vers Google à l'exécution.
+Inter est chargée par `next/font/google` dans `src/app/layout.tsx` et exposée dans la variable CSS `--font-inter`. Les fichiers sont auto-hébergés au build.
 
-Échelle (`variables.scss`) :
+| Jeton | Taille | Usage |
+|---|---|---|
+| `$text-2xs` / `$text-xs` | 11 / 12px | Libellés en majuscules (`.section-label`, `.field-label`), descriptions |
+| `$text-sm` / `$text-base` | 14 / 15px | Sous-titres, texte courant, lignes de menu |
+| `$text-input` | 16px | Champs (jamais moins, sinon iOS zoome au focus) |
+| `$text-md` / `$text-lg` | 17 / 20px | Noms de cartes, valeurs |
+| `$text-xl` / `$text-2xl` | 24 / 28px | Titre de page / titre d'onglet (vert) |
 
-| Élément | Taille / graisse |
-|---|---|
-| Titre de page (« Accueil », « Séance », « Profil ») | 30px SemiBold, vert (`$font-page-title`) |
-| Titre de formulaire (signin/signup) | 26px (`$font-form-title`) |
-| Titre d'en-tête de pile | 18px (`$font-header-title`) |
-| Nom de carte séance | 28px Black, `#1A1A1A` sur orange |
-| Lignes (profil, exercices, réglages) | 17px (`$font-row`) |
-| Inputs | 18px Medium (`$font-input`, toujours au moins 16px) |
-| Boutons principaux | 18px (`$font-button`) |
-| Libellés / liens / petits textes | 15 / 15 / 13px |
-
-`$letter-spacing` vaut `-0.3px` pour les titres et les boutons ; le texte courant n'a pas d'espacement ajouté.
+Graisses : `$weight-regular` à `$weight-black` (400 à 900).
 
 ## Dimensions
 
-| Variable | Valeur | Usage |
-|---|---|---|
-| `$content-width` | 448px | Largeur max du contenu, centré (`.page-shell`) |
-| `$row-height` | 54px | Lignes (profil, inputs de formulaire, séries) |
-| `$radius-input` | 5px | Inputs |
-| `$radius-plus` / `$radius-card` | 7 / 8px | Bouton « + », cartes |
-| `$radius-chip` | 25px | Chips |
-| `$radius-sheet` | 20px | Bottom sheets |
-| `$nav-height` | 64px | Bottom navbar (plus la safe area) |
+- Espacements `$spacing-1` à `$spacing-8` (4 à 32px), marge de page `$page-padding` (24px), contenu centré sur `$content-width` (448px).
+- Rayons : `$radius-sm` 10, `$radius-md` 14 (champs, segments), `$radius-lg` 16 (boutons), `$radius-xl` 20 (cartes, menus), `$radius-2xl` 24 (modales, sheets), `$radius-3xl` 28 (carte des formulaires d'auth).
+- `$control-height` 52px pour les champs et boutons, `$nav-height` 64px pour la barre d'onglets flottante.
 
 ## Organisation Sass
 
 ```
 src/styles/
 ├── main.scss            point d'entrée : @use de tous les partiels, reset, animations
-├── variables.scss       palette, typo, dimensions, safe areas, z-index
-├── shared/              mise en page (.page-shell), formulaires, bannières
-├── components/          un partiel par composant (ui/, home/, workouts/, exercises/, profile/)
-└── pages/               un partiel par écran
+├── variables.scss       jetons (palette, typo, espacements, rayons, ombres, z-index)
+├── shared/              mise en page (.page-shell, .section, .card, .stack), formulaires, bannières
+├── components/          ui/ (primitives), home/, workouts/, exercises/, bottom-navbar, loader
+└── pages/               styles propres à un écran (auth, accueil, profil, hors ligne)
 ```
 
-Conventions :
+Conventions : classes **BEM** (`.option-card__title`, `.set-row--active`), pas de CSS Modules, `@use 'variables' as *` en tête de chaque partiel, animations désactivées si `prefers-reduced-motion`.
 
-- classes **BEM** : `.set-row__box--active` ;
-- pas de CSS Modules ;
-- `@use 'variables' as *` en tête de chaque partiel ;
-- les animations respectent `prefers-reduced-motion`.
+## Anatomie d'un écran
+
+```
+PageHeader      ← barre (retour / fermer + actions rondes) puis eyebrow vert, titre, sous-titre
+Section         ← libellé en petites majuscules (+ compteur à droite, + aide)
+  .card         ← boîte #242424, bordure fine, rayon 20
+  …
+StickyFooter    ← bouton principal orange pleine largeur (formulaires)
+```
+
+Les onglets (Accueil, Séances, Profil) utilisent `PageHeader root` : titre vert de 28px, sans bouton retour.
 
 ## Composants UI (`src/components/ui/`)
 
 | Composant | Rôle |
 |---|---|
-| `IconInput` | Input à icône Lucide (écrans d'auth) |
-| `PasswordInput` | Input mot de passe avec œil Eye/EyeOff fonctionnel |
-| `FormHeader` | En-tête de formulaire plein écran : « Annuler », titre, action (« Créer »…) |
-| `StackHeader` | En-tête de page secondaire : retour, titre, menu « … » optionnel |
-| `PlusButton` | Bouton « + » vert |
-| `Chip` | Chip sélectionnable (catégories, difficulté) |
-| `Switch` | Interrupteur (Dégressif, Prise, réglages) |
-| `NumberPicker` | Sélecteur 0–10 des réglages machine |
-| `OptionsSheet` | Bottom sheet d'options (équivalent de l'`OptionsModal` RN) |
-| `ConfirmDialog` | Modale de confirmation, d'alerte ou de saisie (remplace `Alert`) |
-| `Toast` | Notification temporaire (succès / erreur) |
-| `EmptyState` / `ErrorState` | États vide et erreur (avec « Réessayer ») |
-
-`ConfirmDialog` et `Toast` ne s'utilisent pas directement. On passe par `useFeedback()` :
+| `PageHeader` | En-tête de page : retour (ou croix `dismiss` pour un formulaire), actions, eyebrow, titre, sous-titre |
+| `Section` | Bloc titré (`title`, `aside`, `hint`) |
+| `Field` | Libellé + champ `.text-input` + erreur ou aide |
+| `IconInput` / `PasswordInput` | Champ à icône (auth, mot de passe), libellé optionnel, œil fonctionnel |
+| `MetricInput` | Case numérique avec libellé et unité (séries, poids, reps) |
+| `OptionCard` | Carte d'option activable : pastille d'icône, titre, description, switch, panneau dépliant |
+| `Stepper` | Sélecteur − valeur + (cran des réglages machine, 0–10) |
+| `Segmented` | Choix exclusif en cases (jour de la séance, difficulté) |
+| `Chip` | Pilule sélectionnable (catégories) |
+| `Switch` | Interrupteur (gris → vert) |
+| `IconBox` | Pastille d'icône teintée (`green`, `orange`, `danger`, `neutral`, taille `large`) |
+| `MenuItem` | Ligne de menu (profil) : pastille, libellé, description, chevron ; variante `danger` |
+| `StatCard` | Carte de statistique (récapitulatif de séance) |
+| `AddButton` | Bouton d'ajout en pointillés (séance, exercice, série, superset) |
+| `StickyFooter` | Pied collant pour l'action principale |
+| `BottomSheet` / `OptionsSheet` | Panneau montant du bas / menu d'options « … » |
+| `ConfirmDialog` / `Toast` | Modale (confirmation, alerte, saisie) / notification, via `useFeedback()` |
+| `EmptyState` / `ErrorState` | États vide (titre, texte, action) et erreur (« Réessayer ») |
 
 ```ts
 const { confirm, alert, prompt, toast } = useFeedback();
@@ -92,13 +93,33 @@ if (await confirm({ title: "Supprimer", message: "…", confirmLabel: "Supprimer
 toast("Séance créée");
 ```
 
-Les composants métier sont rangés dans `home/`, `workouts/`, `exercises/` et `profile/` ; les icônes custom (`HandIcon`, `DumbellCrossIcon`) dans `icons/`.
+Composants métier :
+
+- `workouts/` : `WorkoutCard`, `WorkoutForm`, `DayPicker`, `SessionCard`, `ExerciseItem` ;
+- `exercises/` : `ExerciseForm`, `SupersetSheet`, `SetRow`, `SettingTiles` ;
+- `home/WeekDays`, `auth/AuthHeader` ;
+- icônes custom dans `icons/` (`HandIcon`, `DumbellCrossIcon`).
+
+## Création d'exercice
+
+Le formulaire est découpé en sections pour qu'on comprenne ce qu'on règle :
+
+1. **Exercice** : le nom.
+2. **Séries** : trois cases Séries / Poids / Reps, avec un récapitulatif (« 4 séries de 8 reps à 100 kg »).
+3. **Techniques** : carte **Dégressif** (poids et reps du drop set) et carte **Supersets** (liste éditable, ajout dans un bottom sheet, 5 au maximum).
+4. **Réglages machine** : une carte par réglage, chacune avec son icône et sa description (Prise, Poulie, Banc, Dossier, Thoracique, Assise). Activer une carte la déplie et affiche son cran (stepper) ou son champ texte.
+
+Le bouton « Créer l'exercice » reste collé en bas et ne s'active que lorsque le nom, les séries, le poids et les reps sont remplis.
+
+## Détail d'exercice
+
+- Les réglages actifs s'affichent en tuiles.
+- Les séries forment un tableau Série / Poids / Reps / Fait. Les drop sets et supersets apparaissent en sous-lignes, avec leur icône et leur nom.
+- La série active est marquée d'un liseré vert et d'un numéro vert plein. Les séries cochées passent en pointillés et ne sont plus modifiables.
 
 ## Navigation
 
-- Bottom navbar à 3 onglets, sans libellé :
-  - Accueil `/` ;
-  - Séance `/workouts` ;
-  - Profil `/profile`.
-- Icônes de 28 px, vertes si actives, `#838383` sinon.
-- Elle est masquée sur les écrans plein écran : création et édition de séance, création et détail d'exercice, fin de séance.
+- Barre d'onglets **flottante en pilule**, avec trois onglets : Accueil `/`, Séances `/workouts`, Profil `/profile`.
+- Chaque onglet a une icône de 20px et un libellé de 11px.
+- L'onglet actif est sur fond vert teinté, avec le texte en vert.
+- La barre est masquée sur les écrans plein écran : création et édition de séance, création et détail d'exercice, fin de séance.

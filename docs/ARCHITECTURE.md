@@ -31,9 +31,9 @@
     │   │   └── profile/…             profil, informations, mot de passe, contact, suppression
     │   └── offline/page.tsx          page hors ligne (précachée par le SW)
     ├── components/
-    │   ├── ui/                       briques génériques (inputs, en-têtes, sheet, dialog, toast…)
+    │   ├── ui/                       primitives (PageHeader, Section, Field, OptionCard, MenuItem, sheet, dialog…)
     │   ├── icons/                    SVG maison (Hand, DumbellCross)
-    │   ├── home/ workouts/ exercises/ profile/   composants métier
+    │   ├── auth/ home/ workouts/ exercises/   composants métier
     │   ├── BottomNavbar.tsx
     │   └── Loader.tsx
     ├── context/
