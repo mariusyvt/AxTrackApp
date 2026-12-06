@@ -14,7 +14,7 @@ export default function EditWorkoutPage() {
     if (error || !workout) {
         return (
             <main className="page-shell">
-                <ErrorState message={error ?? "Séance introuvable."} onRetry={() => refresh(false)} />
+                <ErrorState message={error ?? "Séance introuvable"} onRetry={() => refresh(false)} />
             </main>
         );
     }

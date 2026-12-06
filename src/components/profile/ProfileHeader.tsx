@@ -36,7 +36,7 @@ export default function ProfileHeader({ user }: { user: User }) {
             setUser(res.data);
             toast("Photo mise à jour");
         } catch (err) {
-            alert(getErrorMessage(err, "Impossible d'envoyer la photo."), "Erreur");
+            alert(getErrorMessage(err, "Impossible d'envoyer la photo"), "Erreur");
         } finally {
             setBusy(false);
         }
@@ -55,7 +55,7 @@ export default function ProfileHeader({ user }: { user: User }) {
             const res = await deleteAvatar();
             setUser(res.data);
         } catch (err) {
-            alert(getErrorMessage(err, "Impossible de supprimer la photo."), "Erreur");
+            alert(getErrorMessage(err, "Impossible de supprimer la photo"), "Erreur");
         } finally {
             setBusy(false);
         }

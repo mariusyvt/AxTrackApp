@@ -26,11 +26,9 @@
 // Libellé de champ (style `.info-group__label` de Fylt).
 .field-label {
   display: block;
-  font-size: $text-2xs;
-  font-weight: $weight-semibold;
+  font-size: $text-xs;
+  font-weight: $weight-medium;
   color: $muted;
-  text-transform: uppercase;
-  letter-spacing: $letter-spacing-label;
   margin: 0 0 $spacing-2 2px;
 }
 

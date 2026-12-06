@@ -26,10 +26,8 @@
     justify-content: space-between;
     gap: $spacing-1;
     border-radius: $radius-full;
-    background: rgba(36, 36, 36, 0.85);
+    background: $card;
     border: 1px solid $border-strong;
-    backdrop-filter: blur(16px) saturate(140%);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
     box-shadow: $shadow-float;
   }
 
@@ -68,8 +66,8 @@
   border-radius: 50%;
   background: $primary;
   color: $background;
-  box-shadow: 0 8px 24px rgba(24, 255, 19, 0.25);
-  transition: transform 150ms ease, box-shadow $transition;
+  box-shadow: $shadow-float;
+  transition: transform 150ms ease;
 
   svg {
     transition: transform 200ms ease;
@@ -77,7 +75,6 @@
 
   &:active {
     transform: scale(0.94);
-    box-shadow: 0 4px 12px rgba(24, 255, 19, 0.2);
   }
 
   &:active svg {

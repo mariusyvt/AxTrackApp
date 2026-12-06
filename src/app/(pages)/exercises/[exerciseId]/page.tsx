@@ -147,7 +147,7 @@ export default function ExerciseDetailPage() {
                     delete next[key];
                     return next;
                 });
-                toast(getErrorMessage(err, "La modification n'a pas pu être enregistrée."), "error");
+                toast(getErrorMessage(err, "La modification n'a pas pu être enregistrée"), "error");
             }
         };
         pending.current.set(key, { timer: window.setTimeout(run, DEBOUNCE_MS), run });
@@ -239,7 +239,7 @@ export default function ExerciseDetailPage() {
         return (
             <main className="page-shell">
                 <PageHeader title="Exercice" backHref="/workouts" />
-                <ErrorState message={error ?? "Exercice introuvable."} onRetry={() => refresh(false)} />
+                <ErrorState message={error ?? "Exercice introuvable"} onRetry={() => refresh(false)} />
             </main>
         );
     }

@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { CalendarCheck, ChevronRight, Dumbbell, Repeat, Timer } from "lucide-react";
+import { ChevronRight, Timer } from "lucide-react";
 import { useWorkouts } from "@/hooks/useWorkouts";
 import { useWeekStats } from "@/hooks/useWeekStats";
 import { useElapsed, useWorkoutSession } from "@/hooks/useWorkoutSession";
@@ -22,7 +22,7 @@ function RunningSession({ workoutId, name }: { workoutId: number; name: string }
     const elapsed = useElapsed();
     return (
         <Link href={`/workouts/${workoutId}`} className="running-session">
-            <IconBox tone="green">
+            <IconBox tone="active">
                 <Timer />
             </IconBox>
             <span className="running-session__text">
@@ -73,7 +73,7 @@ export default function HomePage() {
                     </ul>
                 ) : (
                     <div className="card card--padded home-page__rest">
-                        <p className="hint">Aucune séance prévue aujourd&apos;hui.</p>
+                        <p className="hint">Aucune séance prévue aujourd&apos;hui</p>
                     </div>
                 )}
             </Section>
@@ -81,10 +81,10 @@ export default function HomePage() {
             {stats && (
                 <Section title="Cette semaine">
                     <div className="stat-grid">
-                        <StatCard icon={CalendarCheck} label="Séances" value={String(stats.count)} />
-                        <StatCard icon={Timer} label="Durée" value={formatTotalDuration(stats.durationSeconds)} />
-                        <StatCard icon={Dumbbell} tone="orange" label="Charge" value={formatInteger(stats.totalWeight)} unit="kg" />
-                        <StatCard icon={Repeat} tone="orange" label="Volume" value={formatInteger(stats.volume)} unit="reps" />
+                        <StatCard label="Séances" value={String(stats.count)} />
+                        <StatCard label="Durée" value={formatTotalDuration(stats.durationSeconds)} />
+                        <StatCard label="Charge" value={formatInteger(stats.totalWeight)} unit="kg" />
+                        <StatCard label="Volume" value={formatInteger(stats.volume)} unit="reps" />
                     </div>
                 </Section>
             )}

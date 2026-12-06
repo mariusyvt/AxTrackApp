@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Skills Copilot (outillage externe, pas du code de l'app).
+    ".github/skills/**",
   ]),
 ]);
 

@@ -9,11 +9,9 @@
   background: $card;
   border: 1px solid $border;
   border-radius: $radius-xl;
-  box-shadow: $shadow-card;
 
   &--running {
     border-color: rgba(24, 255, 19, 0.35);
-    background: linear-gradient(135deg, rgba(24, 255, 19, 0.08), $card 60%);
   }
 
   &__info {
@@ -24,7 +22,7 @@
 
   &__time {
     font-size: 34px;
-    font-weight: $weight-bold;
+    font-weight: $weight-semibold;
     color: $text-strong;
     letter-spacing: $letter-spacing-title;
     font-variant-numeric: tabular-nums;
@@ -38,7 +36,7 @@
   padding: $spacing-4;
   border-radius: $radius-xl;
   border: 1px solid rgba(24, 255, 19, 0.35);
-  background: linear-gradient(135deg, rgba(24, 255, 19, 0.08), $card 60%);
+  background: $card;
   color: $muted;
 
   &__text {
@@ -60,7 +58,7 @@
 
   &__time {
     font-size: $text-lg;
-    font-weight: $weight-bold;
+    font-weight: $weight-semibold;
     color: $text-strong;
     font-variant-numeric: tabular-nums;
   }
@@ -74,7 +72,6 @@
   background: $card;
   border: 1px solid $border;
   border-radius: $radius-xl;
-  box-shadow: $shadow-card;
   transition: transform 120ms ease, border-color $transition;
 
   &:active {
@@ -89,10 +86,10 @@
     display: grid;
     place-items: center;
     border-radius: $radius-full;
-    background: $secondary-soft;
-    color: $secondary;
+    background: $card-raised;
+    color: $text;
     font-size: $text-sm;
-    font-weight: $weight-bold;
+    font-weight: $weight-semibold;
     font-variant-numeric: tabular-nums;
   }
 

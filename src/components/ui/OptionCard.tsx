@@ -2,12 +2,11 @@
 
 import { ReactNode } from "react";
 import Switch from "@/components/ui/Switch";
-import IconBox, { Tone } from "@/components/ui/IconBox";
+import IconBox from "@/components/ui/IconBox";
 
 interface OptionCardProps {
     id: string;
     icon: ReactNode;
-    tone?: Tone;
     title: string;
     description?: string;
     checked: boolean;
@@ -20,12 +19,12 @@ interface OptionCardProps {
  * Carte d'option activable : chaque option (dégressif, prise, réglage machine) a sa
  * propre boîte, son icône et sa description ; le contenu se déplie sous l'en-tête.
  */
-export default function OptionCard({ id, icon, tone = "green", title, description, checked, onChange, children }: OptionCardProps) {
+export default function OptionCard({ id, icon, title, description, checked, onChange, children }: OptionCardProps) {
     const panelId = `${id}-panel`;
     return (
         <div className={`option-card ${checked ? "option-card--on" : ""}`}>
             <div className="option-card__head">
-                <IconBox tone={checked ? tone : "neutral"}>{icon}</IconBox>
+                <IconBox tone={checked ? "active" : "neutral"}>{icon}</IconBox>
                 <label className="option-card__text" htmlFor={id}>
                     <span className="option-card__title">{title}</span>
                     {description && <span className="option-card__description">{description}</span>}

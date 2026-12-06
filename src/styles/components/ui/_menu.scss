@@ -1,6 +1,6 @@
 @use "../../variables" as *;
 
-// Pastille d'icône teintée (style `.icon-box` de Fylt).
+// Pastille d'icône : neutre par défaut, verte seulement pour ce qui est actif.
 .icon-box {
   flex-shrink: 0;
   width: 40px;
@@ -14,14 +14,16 @@
     height: 20px;
   }
 
-  &--green {
-    background: $primary-soft;
-    color: $primary;
+  // Ancien tons conservés pour compatibilité, rendus neutres.
+  &--green,
+  &--orange {
+    background: $card-raised;
+    color: $text;
   }
 
-  &--orange {
-    background: $secondary-soft;
-    color: $secondary;
+  &--active {
+    background: $primary-soft;
+    color: $primary;
   }
 
   &--danger {
@@ -58,7 +60,6 @@
   background: $card;
   border: 1px solid $border;
   border-radius: $radius-xl;
-  box-shadow: $shadow-card;
   text-align: left;
   transition: border-color $transition, transform 150ms ease;
 
@@ -67,10 +68,10 @@
   }
 
   &:hover {
-    border-color: rgba(24, 255, 19, 0.25);
+    border-color: $border-strong;
 
     .menu-item__chevron {
-      color: $primary;
+      color: $text;
       transform: translateX(2px);
     }
   }

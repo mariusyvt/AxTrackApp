@@ -17,7 +17,7 @@ export default function EditExercisePage() {
         return (
             <main className="page-shell">
                 <PageHeader title="Exercice" backHref={`/exercises/${exerciseId}`} />
-                <ErrorState message={error ?? "Exercice introuvable."} onRetry={() => refresh(false)} />
+                <ErrorState message={error ?? "Exercice introuvable"} onRetry={() => refresh(false)} />
             </main>
         );
     }

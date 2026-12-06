@@ -14,10 +14,8 @@
   max-width: min(calc(100vw - 32px), 420px);
   padding: 10px $spacing-4;
   border-radius: $radius-full;
-  background: rgba(36, 36, 36, 0.92);
+  background: $card-raised;
   border: 1px solid $border-strong;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   font-size: $text-sm;
   font-weight: $weight-medium;
   color: $text-strong;

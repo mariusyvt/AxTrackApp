@@ -26,12 +26,7 @@
 
   &--primary {
     background: $secondary;
-    color: $white;
-    box-shadow: $shadow-primary;
-
-    &:disabled {
-      box-shadow: none;
-    }
+    color: $background; // contraste ≥ 4,5:1 sur l'orange (le blanc n'y arrive pas)
   }
 
   &--secondary {

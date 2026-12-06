@@ -104,7 +104,7 @@
 
     dd {
       font-size: $text-md;
-      font-weight: $weight-bold;
+      font-weight: $weight-semibold;
       font-variant-numeric: tabular-nums;
     }
 
@@ -140,10 +140,8 @@
     }
 
     dt {
-      font-size: $text-2xs;
-      font-weight: $weight-semibold;
-      text-transform: uppercase;
-      letter-spacing: $letter-spacing-label;
+      font-size: $text-xs;
+      font-weight: $weight-medium;
       opacity: 0.7;
     }
 

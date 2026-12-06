@@ -90,7 +90,7 @@ export default function WorkoutDetailPage() {
         return (
             <main className="page-shell">
                 <PageHeader title="Séance" backHref="/workouts" />
-                <ErrorState message={error ?? "Séance introuvable."} onRetry={() => refresh(false)} />
+                <ErrorState message={error ?? "Séance introuvable"} onRetry={() => refresh(false)} />
             </main>
         );
     }
@@ -114,7 +114,7 @@ export default function WorkoutDetailPage() {
 
             <Section title="Exercices" aside={running && count > 0 ? `${done}/${count}` : undefined}>
                 {count === 0 ? (
-                    <EmptyState message="Aucun exercice enregistré pour le moment." />
+                    <EmptyState message="Aucun exercice pour le moment" />
                 ) : (
                     <ul className="list">
                         {workout.exercises.map((exercise, i) => (

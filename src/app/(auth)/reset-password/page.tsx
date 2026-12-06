@@ -29,7 +29,7 @@ function ResetPasswordForm() {
             await resetPassword(token, password);
             setDone(true);
         } catch (err) {
-            setError(getErrorMessage(err, "Le lien est invalide ou a expiré."));
+            setError(getErrorMessage(err, "Le lien est invalide ou a expiré"));
         } finally {
             setSubmitting(false);
         }
@@ -39,7 +39,7 @@ function ResetPasswordForm() {
         return (
             <div className="auth-page__container">
                 <AuthHeader title="Lien invalide" />
-                <p className="form-error">Ce lien de réinitialisation est incomplet ou a expiré.</p>
+                <p className="form-error">Ce lien de réinitialisation est incomplet ou a expiré</p>
                 <p className="auth-page__footer">
                     <Link href="/forgot-password">Demander un nouveau lien</Link>
                 </p>

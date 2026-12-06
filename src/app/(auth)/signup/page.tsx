@@ -55,7 +55,7 @@ export default function SignUpPage() {
                 first_name: firstName.trim(),
                 last_name: lastName.trim(),
             });
-            setMessage({ type: "success", text: "Ton compte a été créé avec succès ! Vérifie tes emails si demandé, puis connecte-toi." });
+            setMessage({ type: "success", text: "Compte créé. Vérifie tes emails si demandé, puis connecte-toi." });
         } catch (err) {
             setErrors({
                 last_name: getFieldError(err, "last_name"),
@@ -64,7 +64,7 @@ export default function SignUpPage() {
                 password: getFieldError(err, "password"),
             });
             const hasFieldError = ["last_name", "first_name", "email", "password"].some((f) => getFieldError(err, f));
-            if (!hasFieldError) setMessage({ type: "error", text: getErrorMessage(err, "L'inscription a échoué. Veuillez réessayer.") });
+            if (!hasFieldError) setMessage({ type: "error", text: getErrorMessage(err, "L'inscription a échoué. Réessaie.") });
             setSubmitting(false);
         }
     };

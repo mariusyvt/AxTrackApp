@@ -43,7 +43,7 @@ export default function ForgotPasswordPage() {
                 </p>
             ) : (
                 <form className="auth-form" onSubmit={handleSubmit} noValidate>
-                    <p className="auth-form__hint">Saisis ton email pour recevoir un lien de réinitialisation.</p>
+                    <p className="auth-form__hint">Saisis ton email pour recevoir un lien de réinitialisation</p>
                     <IconInput
                         icon={Mail}
                         id="email"

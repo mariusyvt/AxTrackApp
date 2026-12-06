@@ -2,6 +2,15 @@
 
 AxTrack reprend la **structure visuelle de Fylt** (cartes arrondies, champs à libellés, menus à pastilles d'icône, sections titrées, action principale collée en bas) mais garde **ses couleurs** : un thème sombre unique, un vert néon pour les accents et un orange pour les actions. Le texte est en **Inter**, comme dans Fylt, et les titres gardent la police d'origine **MangoGrotesque**.
 
+## Règles visuelles (passe « unslop »)
+
+- **Vert = actif, uniquement** : onglet courant, série en cours, chrono qui tourne, option cochée, bouton « + ». Jamais en décoration.
+- **Orange = action et marque** : bouton principal (texte `#1A1A1A`), cartes séance, en-tête d'exercice.
+- **Pas d'ombres colorées, pas de dégradés, pas de flou** : sur fond sombre, la profondeur vient des surfaces (`$card`, `$card-raised`) et des filets (`$border`). Seule exception : le fondu neutre derrière le pied de page collant.
+- **Poids max 600** pour Inter ; le Black (900) est réservé à MangoGrotesque sur les cartes orange.
+- **Pas de majuscules espacées** pour les libellés ; chiffres en `tabular-nums`.
+- **Copie** : messages courts sans point final ni « ! », tutoiement.
+
 ## Palette (`src/styles/variables.scss`)
 
 | Variable | Valeur | Usage |
@@ -40,7 +49,7 @@ Inter garde l'échelle suivante :
 
 | Jeton | Taille | Usage |
 |---|---|---|
-| `$text-2xs` / `$text-xs` | 11 / 12px | Libellés en majuscules (`.section-label`, `.field-label`), descriptions |
+| `$text-xs` / `$text-sm` | 12 / 14px | Libellés en casse normale (`.section-label`, `.field-label`), descriptions |
 | `$text-sm` / `$text-base` | 14 / 15px | Sous-titres, texte courant, lignes de menu |
 | `$text-input` | 16px | Champs (jamais moins, sinon iOS zoome au focus) |
 | `$text-md` / `$text-lg` | 17 / 20px | Noms de cartes, valeurs |
@@ -73,7 +82,7 @@ Conventions : classes **BEM** (`.option-card__title`, `.set-row--active`), pas d
 PageHeader      ← barre (retour / fermer + actions rondes) puis eyebrow vert, titre, sous-titre
 HeaderAvatar    ← photo de profil 40px (initiales sinon) en haut à droite, lien vers /profile ; affichée par PageHeader sauf formulaires (dismiss), pages /profile et récap (avatar={false})
 ProfileHeader   ← grande photo 96px centrée + bouton appareil photo (page Profil)
-Section         ← libellé en petites majuscules (+ compteur à droite, + aide)
+Section         ← libellé discret en casse normale (+ compteur à droite, + aide)
   .card         ← boîte #242424, bordure fine, rayon 20
   …
 StickyFooter    ← bouton principal orange pleine largeur (formulaires)
@@ -95,9 +104,9 @@ Les onglets (Accueil, Séances, Profil) utilisent `PageHeader root` : titre vert
 | `Segmented` | Choix exclusif en cases (jour de la séance, difficulté) |
 | `Chip` | Pilule sélectionnable (catégories) |
 | `Switch` | Interrupteur (gris → vert) |
-| `IconBox` | Pastille d'icône teintée (`green`, `orange`, `danger`, `neutral`, taille `large`) |
+| `IconBox` | Pastille d'icône neutre ; `active` (vert) pour ce qui est en cours ou coché, `danger` en rouge ; taille `large` |
 | `MenuItem` | Ligne de menu (profil) : pastille, libellé, description, chevron ; variante `danger` |
-| `StatCard` | Carte de statistique (récapitulatif de séance) |
+| `StatCard` | Carte de statistique : libellé + valeur, sans icône (accueil, récapitulatif) |
 | `AddButton` | Bouton d'ajout en pointillés (séance, exercice, série, superset) |
 | `StickyFooter` | Pied collant pour l'action principale |
 | `BottomSheet` / `OptionsSheet` | Panneau montant du bas / menu d'options « … » |

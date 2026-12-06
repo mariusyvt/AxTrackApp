@@ -75,7 +75,7 @@ export default function ExerciseForm({ workoutId, exercise }: ExerciseFormProps)
             router.replace(backHref);
         } catch (err) {
             setSubmitting(false);
-            alert(getErrorMessage(err, "Une erreur est survenue lors de la création de l'exercice."), "Erreur");
+            alert(getErrorMessage(err, "Impossible de créer l'exercice"), "Erreur");
         }
     };
 
@@ -91,7 +91,7 @@ export default function ExerciseForm({ workoutId, exercise }: ExerciseFormProps)
             router.replace(backHref);
         } catch (err) {
             setSubmitting(false);
-            alert(getErrorMessage(err, "Une erreur est survenue lors de la modification de l'exercice."), "Erreur");
+            alert(getErrorMessage(err, "Impossible de modifier l'exercice"), "Erreur");
         }
     };
 
@@ -148,7 +148,6 @@ export default function ExerciseForm({ workoutId, exercise }: ExerciseFormProps)
                         <OptionCard
                             id="drop"
                             icon={<ArrowDownWideNarrow />}
-                            tone="orange"
                             title="Dégressif"
                             checked={form.dropEnabled}
                             onChange={(dropEnabled) => set({ dropEnabled })}

@@ -69,7 +69,7 @@ export default function WorkoutForm({ workout }: WorkoutFormProps) {
             <PageHeader title={isEditing ? "Modifier la séance" : "Nouvelle séance"} backHref={backHref} dismiss />
             <form className="workout-form" onSubmit={handleSubmit} noValidate>
                 <Section title="Nom">
-                    <div className="card card--padded">
+                    <div className="card">
                         <input
                             id="workout-name"
                             aria-label="Nom de la séance"

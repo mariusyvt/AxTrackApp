@@ -17,7 +17,6 @@
   background: $secondary;
   color: $background;
   border-radius: $radius-xl;
-  box-shadow: $shadow-primary;
   transition: transform 120ms ease, filter $transition;
 
   &:active {
@@ -31,7 +30,6 @@
     @include display-title(60px, $weight-black);
     line-height: 0.9;
     // MangoGrotesque laisse un vide sous la ligne de base : on recentre.
-    padding-top: 0.08em;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

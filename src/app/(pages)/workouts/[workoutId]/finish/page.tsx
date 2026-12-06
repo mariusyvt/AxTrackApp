@@ -12,7 +12,6 @@ import { computeWorkoutTotals } from "@/utils/workout.utils";
 import { DIFFICULTIES, DifficultyLabel, difficultyToScore } from "@/utils/difficulty.utils";
 import { formatDate, formatDuration, formatWeight } from "@/utils/format.utils";
 import { clearAllCheckedSets } from "@/utils/storage.utils";
-import { CalendarDays, Dumbbell, Repeat, Timer } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import Section from "@/components/ui/Section";
 import Segmented from "@/components/ui/Segmented";
@@ -84,7 +83,7 @@ export default function FinishWorkoutPage() {
         return (
             <main className="page-shell">
                 <PageHeader title="Récapitulatif" backHref={`/workouts/${workoutId}`} />
-                <ErrorState message={error ?? "Séance introuvable."} onRetry={() => refresh(false)} />
+                <ErrorState message={error ?? "Séance introuvable"} onRetry={() => refresh(false)} />
             </main>
         );
     }
@@ -94,10 +93,10 @@ export default function FinishWorkoutPage() {
             <PageHeader title="Récapitulatif de l'entraînement" backHref={`/workouts/${workoutId}`} avatar={false} />
 
             <div className="stat-grid">
-                <StatCard icon={Timer} label="Durée" value={formatDuration(duration)} />
-                <StatCard icon={Dumbbell} tone="orange" label="Charge soulevée" value={formatWeight(totals.totalWeight)} unit="kg" />
-                <StatCard icon={Repeat} tone="orange" label="Volume" value={String(totals.volume)} unit="reps" />
-                <StatCard icon={CalendarDays} label="Date" value={formatDate()} />
+                <StatCard label="Durée" value={formatDuration(duration)} />
+                <StatCard label="Charge soulevée" value={formatWeight(totals.totalWeight)} unit="kg" />
+                <StatCard label="Volume" value={String(totals.volume)} unit="reps" />
+                <StatCard label="Date" value={formatDate()} />
             </div>
 
             <Section title="Difficulté">

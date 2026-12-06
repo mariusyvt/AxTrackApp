@@ -12,7 +12,6 @@
   background: $card;
   border: 1px solid $border;
   border-radius: $radius-xl;
-  box-shadow: $shadow-card;
   transition: border-color $transition, background $transition;
 
   &--on {

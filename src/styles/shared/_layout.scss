@@ -57,11 +57,9 @@
 }
 
 .section-label {
-  font-size: $text-xs;
-  font-weight: $weight-semibold;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
   color: $muted;
-  text-transform: uppercase;
-  letter-spacing: $letter-spacing-label;
   margin-left: $spacing-1;
 }
 
@@ -69,7 +67,6 @@
   background: $card;
   border: 1px solid $border;
   border-radius: $radius-xl;
-  box-shadow: $shadow-card;
 
   &--padded {
     padding: $spacing-4;
@@ -168,4 +165,10 @@
   display: flex;
   flex-direction: column;
   gap: $spacing-2;
+
+  // Avec la barre d'onglets : le bouton se colle juste au-dessus d'elle.
+  .app--with-nav & {
+    bottom: calc(#{$nav-height} + #{$nav-offset} + #{$safe-bottom});
+    padding-bottom: $spacing-4;
+  }
 }

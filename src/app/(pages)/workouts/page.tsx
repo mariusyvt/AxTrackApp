@@ -26,7 +26,7 @@ export default function WorkoutsPage() {
                 <ErrorState message={error} onRetry={refresh} />
             ) : count === 0 ? (
                 <EmptyState
-                    message="Aucune séance enregistrée pour le moment."
+                    message="Aucune séance enregistrée pour le moment"
                     action={
                         <Link href="/workouts/new" className="btn btn--primary btn--auto">
                             <Plus size={18} aria-hidden="true" />

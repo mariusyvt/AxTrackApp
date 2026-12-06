@@ -43,9 +43,9 @@ function SignInForm() {
             const status = (err as ApiError).status;
             if (status === 403) {
                 setNeedsVerification(true);
-                setError("Veuillez vérifier votre email avant de vous connecter.");
+                setError("Vérifie ton email avant de te connecter");
             } else if (status === 401) {
-                setError("Email ou mot de passe incorrect.");
+                setError("Email ou mot de passe incorrect");
             } else {
                 setError(getErrorMessage(err));
             }
@@ -57,7 +57,7 @@ function SignInForm() {
         setResending(true);
         try {
             await resendVerification(email.trim());
-            toast("Si un compte existe, un nouveau lien a été envoyé.");
+            toast("Si un compte existe, un nouveau lien a été envoyé");
         } catch (err) {
             toast(getErrorMessage(err), "error");
         } finally {
