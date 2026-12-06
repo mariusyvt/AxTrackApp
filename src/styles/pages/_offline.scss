@@ -1,0 +1,25 @@
+@use "../variables" as *;
+
+.offline-page {
+  min-height: 80dvh;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+
+  &__icon {
+    color: $secondary;
+    margin-bottom: 10px;
+  }
+
+  &__text {
+    font-size: $font-link;
+    letter-spacing: 1px;
+    color: $placeholder;
+    margin-bottom: 30px;
+  }
+
+  .button {
+    max-width: 260px;
+  }
+}
