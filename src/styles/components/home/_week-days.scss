@@ -1,0 +1,42 @@
+@use "../../variables" as *;
+
+.week-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+
+  &__day {
+    position: relative;
+    height: 100px;
+    border-radius: $radius-day;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 12px;
+    min-width: 0;
+
+    &--today {
+      background: $today;
+    }
+  }
+
+  &__label {
+    font-size: 26px;
+    color: $placeholder;
+  }
+
+  &__date {
+    margin-top: 16px;
+    font-size: 20px;
+    color: $text;
+  }
+
+  &__dot {
+    position: absolute;
+    bottom: 12px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: $secondary;
+  }
+}

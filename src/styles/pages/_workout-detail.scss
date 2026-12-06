@@ -1,0 +1,76 @@
+@use "../variables" as *;
+
+.workout-detail {
+  &__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__heading {
+    font-size: 28px;
+    font-weight: $weight-bold;
+    letter-spacing: 1px;
+    color: $text;
+  }
+
+  &__session {
+    height: 38px;
+    padding: 5px 16px 0;
+    border-radius: $radius-card;
+    background: $primary;
+    color: $background;
+    font-size: 28px;
+    font-weight: $weight-bold;
+    letter-spacing: 1px;
+
+    &--running {
+      background: $secondary;
+    }
+  }
+
+  &__timer {
+    font-size: 28px;
+    font-weight: $weight-bold;
+    color: $primary;
+    margin: 6px 0 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+}
+
+.exercise-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 62px;
+  padding: 8px 14px 4px;
+  border-radius: $radius-card;
+  background: $secondary;
+  color: $background;
+  transition: transform $transition;
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &__name {
+    font-size: 32px;
+    font-weight: $weight-bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    overflow-wrap: anywhere;
+  }
+
+  &__done {
+    flex-shrink: 0;
+    color: $background;
+  }
+}

@@ -1,0 +1,14 @@
+@use "../variables" as *;
+
+.home-page {
+  .page-title {
+    margin-bottom: 8px;
+  }
+
+  &__greeting {
+    font-size: 28px;
+    letter-spacing: 1px;
+    color: $text;
+    margin: 0 10px 50px;
+  }
+}

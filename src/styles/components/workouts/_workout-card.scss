@@ -1,0 +1,34 @@
+@use "../../variables" as *;
+
+.workout-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 80px;
+  padding: 0 10px;
+  border-radius: $radius-card;
+  background: $secondary;
+  transition: transform $transition;
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &__name {
+    font-size: 64px;
+    font-weight: $weight-black;
+    color: $background;
+    line-height: 1;
+    padding-top: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  &__chevron {
+    color: $primary;
+    flex-shrink: 0;
+  }
+}
