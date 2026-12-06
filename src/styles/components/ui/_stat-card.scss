@@ -1,0 +1,43 @@
+@use "../../variables" as *;
+
+// Carte de statistique (style `.stat-highlight` de Fylt).
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $spacing-3;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+  padding: $spacing-4;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-card;
+  min-width: 0;
+
+  &__label {
+    font-size: $text-xs;
+    font-weight: $weight-medium;
+    color: $muted;
+  }
+
+  &__value {
+    font-size: $text-xl;
+    font-weight: $weight-bold;
+    color: $text-strong;
+    letter-spacing: $letter-spacing-title;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    line-height: 1.15;
+  }
+
+  &__unit {
+    font-size: $text-sm;
+    font-weight: $weight-medium;
+    color: $muted;
+    margin-left: 2px;
+  }
+}

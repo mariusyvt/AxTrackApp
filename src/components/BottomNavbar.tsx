@@ -6,7 +6,7 @@ import { CircleUser, Dumbbell, Home } from "lucide-react";
 
 const TABS = [
     { href: "/", label: "Accueil", icon: Home, match: (p: string) => p === "/" },
-    { href: "/workouts", label: "Séance", icon: Dumbbell, match: (p: string) => p.startsWith("/workouts") },
+    { href: "/workouts", label: "Séances", icon: Dumbbell, match: (p: string) => p.startsWith("/workouts") },
     { href: "/profile", label: "Profil", icon: CircleUser, match: (p: string) => p.startsWith("/profile") },
 ];
 
@@ -35,11 +35,11 @@ export default function BottomNavbar() {
                         <Link
                             key={href}
                             href={href}
-                            aria-label={label}
                             aria-current={active ? "page" : undefined}
                             className={`bottom-nav__link ${active ? "bottom-nav__link--active" : ""}`}
                         >
-                            <Icon size={28} />
+                            <Icon size={20} aria-hidden="true" />
+                            <span className="bottom-nav__label">{label}</span>
                         </Link>
                     );
                 })}

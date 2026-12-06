@@ -1,95 +1,132 @@
 @use "../../variables" as *;
 
-.button {
+// Bouton pleine largeur (style `.btn-primary` / `.info-save` de Fylt).
+.btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: $spacing-2;
   width: 100%;
-  min-height: $row-height;
-  padding: 6px 16px 2px;
-  border-radius: $radius-input;
-  font-size: $font-button;
-  font-weight: $weight-medium;
+  min-height: $control-height;
+  padding: $spacing-3 $spacing-4;
+  border-radius: $radius-lg;
+  font-size: $text-base;
+  font-weight: $weight-semibold;
   letter-spacing: $letter-spacing;
   text-align: center;
-  transition: opacity $transition, transform $transition;
+  transition: opacity $transition, transform 150ms ease, background $transition;
 
   &:active:not(:disabled) {
     transform: scale(0.98);
   }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: 0.4;
   }
 
   &--primary {
     background: $secondary;
-    color: $text;
+    color: $white;
+    box-shadow: $shadow-primary;
+
+    &:disabled {
+      box-shadow: none;
+    }
   }
 
-  &--primary-green {
-    background: $primary;
-    color: $background;
-    font-size: 15px;
-  }
-
-  &--outline {
-    border: 2px solid $secondary;
-    color: $secondary;
+  &--secondary {
+    background: $card;
+    border: 1px solid $border-strong;
+    color: $text-strong;
   }
 
   &--ghost {
-    color: $placeholder;
+    color: $muted;
+    min-height: 44px;
   }
 
   &--danger {
     background: $danger;
-    color: $text;
+    color: $white;
+  }
+
+  // Action destructive discrète (style `.btn-danger` de Fylt).
+  &--danger-ghost {
+    color: $danger;
+    min-height: 44px;
+    font-weight: $weight-medium;
+  }
+
+  &--auto {
+    width: auto;
   }
 }
 
-.icon-button {
-  width: 44px;
-  height: 44px;
+// Bouton rond 40px de l'en-tête (retour, options, ajout).
+.circle-btn {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: inherit;
-  flex-shrink: 0;
-
-  &:active {
-    background: rgba(255, 255, 255, 0.08);
-  }
-}
-
-.header-link {
-  font-size: $font-label;
-  color: $secondary;
-  padding: 8px 4px;
-
-  &:disabled {
-    opacity: 0.5;
-  }
-}
-
-.plus-button {
-  width: 52px;
-  height: 52px;
-  margin: 20px auto 0;
-  display: grid;
-  place-items: center;
-  border-radius: $radius-plus;
-  background: $primary;
-  color: $background;
-  flex-shrink: 0;
-  transition: transform $transition, opacity $transition;
+  background: $card;
+  border: 1px solid $border;
+  color: $text-strong;
+  transition: transform 150ms ease, background $transition;
 
   &:active {
     transform: scale(0.94);
   }
 
-  &:disabled {
-    opacity: 0.5;
+  &--accent {
+    background: $primary;
+    border-color: $primary;
+    color: $background;
   }
+}
+
+// Ajout dans une liste (série, exercice, superset) : barre en pointillés.
+.add-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-3;
+  width: 100%;
+  min-height: $control-height;
+  padding: $spacing-3 $spacing-4;
+  border: 1px dashed $border-strong;
+  border-radius: $radius-lg;
+  color: $text;
+  font-size: $text-base;
+  font-weight: $weight-medium;
+  transition: border-color $transition, background $transition, transform 150ms ease;
+
+  &__icon {
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: $primary-soft;
+    color: $primary;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: rgba(24, 255, 19, 0.4);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+    background: $card;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+.text-link {
+  color: $primary;
+  font-weight: $weight-semibold;
 }

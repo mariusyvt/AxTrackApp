@@ -22,7 +22,7 @@ export default function PasswordInput(props: PasswordInputProps) {
                     aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
                     aria-pressed={visible}
                 >
-                    {visible ? <Eye size={24} /> : <EyeOff size={24} />}
+                    {visible ? <Eye size={20} /> : <EyeOff size={20} />}
                 </button>
             }
         />

@@ -1,5 +1,6 @@
 @use "../../variables" as *;
 
+// Modale de confirmation (style `.confirm-modal` de Fylt).
 .dialog {
   position: fixed;
   inset: 0;
@@ -7,70 +8,96 @@
   background: $backdrop;
   display: grid;
   place-items: center;
-  padding: 24px;
+  padding: $spacing-6;
   animation: fade-in 150ms ease;
 
   &__panel {
     width: 100%;
     max-width: 340px;
-    background: $second-background;
-    border-radius: 14px;
-    padding: 22px 20px 16px;
+    background: $card;
+    border: 1px solid $border;
+    border-radius: $radius-2xl;
+    padding: $spacing-8 $spacing-6 $spacing-6;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    align-items: center;
+    gap: $spacing-2;
+    text-align: center;
     animation: pop-in 180ms ease;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    box-shadow: $shadow-float;
+  }
+
+  &__icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin-bottom: $spacing-2;
+    background: $primary-soft;
+    color: $primary;
+
+    &--danger {
+      background: $danger-soft;
+      color: $danger;
+    }
+
+    &--warning {
+      background: $secondary-soft;
+      color: $secondary;
+    }
   }
 
   &__title {
-    font-size: $font-header-title;
+    font-size: $text-md;
     font-weight: $weight-semibold;
-    color: $primary;
-    text-align: center;
+    color: $text-strong;
   }
 
   &__message {
-    font-size: 14px;
-    line-height: 1.25;
-    color: $text;
-    text-align: center;
+    font-size: $text-sm;
+    line-height: 1.5;
+    color: $muted;
   }
 
   &__input {
-    height: 50px;
-    padding: 4px 12px 0;
-    border-radius: $radius-input;
-    border: 2px solid transparent;
-    background: $background;
-    font-size: 15px;
-
-    &:focus {
-      border-color: $secondary;
-    }
+    width: 100%;
+    margin-top: $spacing-2;
   }
 
   &__actions {
     display: flex;
-    gap: 10px;
-    margin-top: 8px;
+    gap: $spacing-3;
+    width: 100%;
+    margin-top: $spacing-4;
   }
 
   &__button {
     flex: 1;
     min-height: 48px;
-    border-radius: $radius-input;
-    font-size: $font-label;
-    color: $text;
-    background: $background;
+    border-radius: 12px;
+    font-size: $text-base;
+    font-weight: $weight-semibold;
+    color: $text-strong;
+    background: $card-raised;
+    transition: transform 150ms ease, opacity $transition;
+
+    &:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+    }
 
     &--primary {
       background: $secondary;
-      color: $text;
+      color: $white;
     }
 
     &--danger {
       background: $danger;
+      color: $white;
     }
   }
 }

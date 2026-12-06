@@ -6,8 +6,10 @@
 
 @use 'components/ui/inputs';
 @use 'components/ui/buttons';
-@use 'components/ui/headers';
+@use 'components/ui/page-header';
 @use 'components/ui/controls';
+@use 'components/ui/menu';
+@use 'components/ui/stat-card';
 @use 'components/ui/sheet';
 @use 'components/ui/dialog';
 @use 'components/ui/toast';
@@ -17,20 +19,12 @@
 @use 'components/bottom-navbar';
 @use 'components/home/week-days';
 @use 'components/workouts/workout-card';
-@use 'components/workouts/day-select';
-@use 'components/exercises/exercise-card';
-@use 'components/exercises/setting-switch';
-@use 'components/exercises/superset-editor';
-@use 'components/exercises/exercise-carousel';
-@use 'components/exercises/set-row';
-@use 'components/profile/profile-row';
+@use 'components/workouts/session';
+@use 'components/exercises/exercise-form';
+@use 'components/exercises/set-table';
 
 @use 'pages/auth';
 @use 'pages/home';
-@use 'pages/workouts';
-@use 'pages/workout-detail';
-@use 'pages/exercise-detail';
-@use 'pages/finish';
 @use 'pages/profile';
 @use 'pages/offline';
 

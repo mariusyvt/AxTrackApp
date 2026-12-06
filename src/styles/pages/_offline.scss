@@ -5,20 +5,22 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 10px;
+  gap: $spacing-3;
 
-  &__icon {
-    color: $secondary;
-    margin-bottom: 10px;
+  &__title {
+    margin-top: $spacing-2;
+    font-size: $text-2xl;
+    font-weight: $weight-bold;
+    color: $text-strong;
   }
 
   &__text {
-    font-size: $font-link;
-    color: $placeholder;
-    margin-bottom: 30px;
+    font-size: $text-base;
+    color: $muted;
+    margin-bottom: $spacing-4;
   }
 
-  .button {
+  .btn {
     max-width: 260px;
   }
 }

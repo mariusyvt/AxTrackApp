@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 30px $page-padding;
+  padding: $spacing-8 $page-padding;
 
   &__container {
     width: 100%;
@@ -13,16 +13,17 @@
     margin: 0 auto;
     display: flex;
     flex-direction: column;
+    gap: $spacing-6;
   }
 
   &__footer {
-    margin-top: 40px;
     text-align: center;
-    font-size: $font-link;
-    color: $text;
+    font-size: $text-sm;
+    color: $muted;
 
     a {
       color: $secondary;
+      font-weight: $weight-semibold;
     }
   }
 
@@ -31,35 +32,59 @@
   }
 }
 
+.auth-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: $spacing-2;
+
+  &__logo {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    margin-bottom: $spacing-2;
+    box-shadow: $shadow-float;
+  }
+
+  &__title {
+    font-size: $text-2xl;
+    font-weight: $weight-bold;
+    color: $text-strong;
+    letter-spacing: $letter-spacing-title;
+  }
+
+  &__subtitle {
+    max-width: 320px;
+    font-size: $text-sm;
+    color: $muted;
+    line-height: 1.45;
+  }
+}
+
+// Formulaire posé dans une carte (style form-card de Fylt).
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-
-  .field__control {
-    height: $auth-input-height;
-  }
-
-  &__row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-
-    .field__input {
-      padding-left: 40px;
-    }
-  }
+  gap: $spacing-4;
+  padding: $spacing-6 $spacing-5;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: $radius-3xl;
+  box-shadow: $shadow-card;
 
   &__link {
     align-self: flex-end;
-    font-size: 14px;
-    color: $placeholder;
-    padding: 4px 0;
+    margin-top: -$spacing-2;
+    font-size: $text-sm;
+    color: $muted;
+    padding: $spacing-1 0;
   }
 
   &__resend {
     align-self: flex-start;
-    font-size: 14px;
+    font-size: $text-sm;
+    font-weight: $weight-semibold;
     color: $secondary;
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -70,11 +95,12 @@
   }
 
   &__hint {
-    font-size: $font-small;
-    color: $placeholder;
+    font-size: $text-sm;
+    color: $muted;
+    line-height: 1.45;
   }
 
   &__submit {
-    margin-top: 34px;
+    margin-top: $spacing-2;
   }
 }

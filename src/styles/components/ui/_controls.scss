@@ -2,76 +2,166 @@
 
 .switch {
   position: relative;
-  width: 51px;
-  height: 31px;
-  border-radius: 31px;
-  background: $primary;
+  width: 48px;
+  height: 28px;
+  border-radius: $radius-full;
+  background: $card-raised;
+  border: 1px solid $border-strong;
   flex-shrink: 0;
-  transition: background $transition;
+  transition: background $transition, border-color $transition;
 
   &__thumb {
     position: absolute;
     top: 2px;
     left: 2px;
-    width: 27px;
-    height: 27px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
     background: $text;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-    transition: transform $transition;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+    transition: transform $transition, background $transition;
   }
 
   &--on {
-    background: $secondary;
+    background: $primary;
+    border-color: $primary;
 
     .switch__thumb {
       transform: translateX(20px);
+      background: $background;
     }
   }
 }
 
+// Pilule de sélection (catégories).
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-2;
+}
+
 .chip {
   flex-shrink: 0;
-  border: 2px solid $placeholder;
-  border-radius: $radius-chip;
-  padding: 6px 15px 2px;
-  font-size: $font-input;
-  color: $placeholder;
+  min-height: 40px;
+  border: 1px solid $border-strong;
+  border-radius: $radius-full;
+  padding: $spacing-2 $spacing-4;
+  background: $card;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+  color: $text;
   white-space: nowrap;
   transition: background $transition, border-color $transition, color $transition;
 
   &--selected {
     background: $chip-selected;
     border-color: $secondary;
-    color: $text;
+    color: $text-strong;
+    font-weight: $weight-semibold;
   }
 }
 
-.number-picker {
+// Choix segmenté (style `.gender-toggle` de Fylt) : jours, difficulté.
+.segmented {
   display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  padding: 4px 2px;
-  scrollbar-width: none;
+  gap: $spacing-2;
 
-  &::-webkit-scrollbar {
-    display: none;
+  &__option {
+    flex: 1;
+    min-width: 0;
+    min-height: $control-height;
+    padding: $spacing-2 $spacing-1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    background: $card;
+    border: 1px solid $border-strong;
+    border-radius: $radius-md;
+    font-size: $text-base;
+    font-weight: $weight-medium;
+    color: $text;
+    transition: background $transition, border-color $transition, color $transition, transform 150ms ease;
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &--selected {
+      background: $secondary-soft;
+      border-color: $secondary;
+      color: $text-strong;
+      font-weight: $weight-semibold;
+
+      .segmented__hint {
+        color: $secondary;
+      }
+    }
+  }
+
+  &__hint {
+    font-size: $text-2xs;
+    font-weight: $weight-medium;
+    color: $muted;
+  }
+
+  &--compact &__option {
+    min-height: 48px;
+    font-size: $text-sm;
+    border-radius: $radius-sm;
+  }
+}
+
+// Sélecteur − valeur + (réglages machine 0–10).
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-1;
+  padding: $spacing-1;
+  background: $background;
+  border: 1px solid $border;
+  border-radius: $radius-full;
+
+  &__button {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: $card-raised;
+    color: $text-strong;
+    transition: transform 150ms ease, opacity $transition;
+
+    &:active:not(:disabled) {
+      transform: scale(0.92);
+    }
+
+    &:disabled {
+      opacity: 0.3;
+    }
   }
 
   &__value {
-    flex: 0 0 44px;
-    height: 48px;
-    border-radius: $radius-input;
-    font-size: $font-input;
-    color: $placeholder;
-    scroll-snap-align: center;
-    transition: background $transition, color $transition;
+    min-width: 36px;
+    text-align: center;
+    font-size: $text-md;
+    font-weight: $weight-bold;
+    color: $primary;
+    font-variant-numeric: tabular-nums;
+  }
+}
 
-    &--selected {
-      background: $secondary;
-      color: $background;
-      font-weight: $weight-bold;
-    }
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  font-size: $text-base;
+  cursor: pointer;
+
+  input {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
   }
 }

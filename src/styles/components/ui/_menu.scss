@@ -1,0 +1,120 @@
+@use "../../variables" as *;
+
+// Pastille d'icône teintée (style `.icon-box` de Fylt).
+.icon-box {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  &--green {
+    background: $primary-soft;
+    color: $primary;
+  }
+
+  &--orange {
+    background: $secondary-soft;
+    color: $secondary;
+  }
+
+  &--danger {
+    background: $danger-soft;
+    color: $danger;
+  }
+
+  &--neutral {
+    background: $card-raised;
+    color: $text;
+  }
+
+  &--lg {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+
+    svg {
+      width: 26px;
+      height: 26px;
+    }
+  }
+}
+
+// Ligne de menu (style `.menu-item` de Fylt).
+.menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-3;
+  padding: $spacing-3 $spacing-4;
+  min-height: 64px;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-card;
+  text-align: left;
+  transition: border-color $transition, transform 150ms ease;
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:hover {
+    border-color: rgba(24, 255, 19, 0.25);
+
+    .menu-item__chevron {
+      color: $primary;
+      transform: translateX(2px);
+    }
+  }
+
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: $spacing-4;
+    min-width: 0;
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__label {
+    font-size: $text-base;
+    font-weight: $weight-medium;
+    color: $text-strong;
+  }
+
+  &__description {
+    font-size: $text-xs;
+    color: $muted;
+  }
+
+  &__chevron {
+    flex-shrink: 0;
+    color: $muted;
+    transition: color $transition, transform $transition;
+  }
+
+  &--danger &__label {
+    color: $danger;
+  }
+
+  &--danger:hover {
+    border-color: rgba(255, 59, 48, 0.3);
+
+    .menu-item__chevron {
+      color: $danger;
+    }
+  }
+}

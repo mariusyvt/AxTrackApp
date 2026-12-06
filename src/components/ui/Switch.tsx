@@ -7,7 +7,7 @@ interface SwitchProps {
     id?: string;
 }
 
-/** Interrupteur AxTrack : piste verte (off) / orange (on), pastille #DDDDDD. */
+/** Interrupteur : piste grise (off) / verte (on). */
 export default function Switch({ checked, onChange, label, id }: SwitchProps) {
     return (
         <button

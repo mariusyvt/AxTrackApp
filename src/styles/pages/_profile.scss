@@ -1,104 +1,84 @@
 @use "../variables" as *;
 
-.profile-page {
-  .page-title {
-    margin-bottom: 4px;
-  }
-
-  &__name {
-    font-size: 16px;
-    margin: 0 10px 40px;
-  }
-}
-
-.informations-page {
-  &__form {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  &__actions {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-top: 20px;
-  }
-}
-
-.info-row {
-  position: relative;
+.profile-card {
   display: flex;
   align-items: center;
-  width: 100%;
-  min-height: 64px;
-  padding: 6px 10px 2px 45px;
-  border-radius: $radius-input;
-  border: 2px solid transparent;
-  background: $second-background;
-  text-align: left;
+  gap: $spacing-4;
+  padding: $spacing-4;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-card;
 
-  &__icon {
-    position: absolute;
-    left: 10px;
-    top: 50%;
-    transform: translateY(-50%);
+  &__avatar {
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    border-radius: $radius-full;
+    background: $primary-soft;
     color: $primary;
+    font-size: $text-lg;
+    font-weight: $weight-bold;
   }
 
   &__text {
-    flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 2px;
   }
 
-  &__label {
-    font-size: 12px;
-    color: $placeholder;
+  &__name {
+    font-size: $text-md;
+    font-weight: $weight-semibold;
+    color: $text-strong;
   }
 
-  &__value {
-    font-size: 16px;
+  &__email {
+    font-size: $text-sm;
+    color: $muted;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-
-  &__edit {
-    color: $placeholder;
-    flex-shrink: 0;
-  }
-
-  &__input {
-    flex: 1;
-    min-width: 0;
-    height: 50px;
-    font-size: $font-input;
-  }
-
-  &--editing {
-    border-color: $secondary;
-  }
-
-  &--readonly {
-    opacity: 0.7;
-  }
 }
 
-.password-page .auth-form .button {
-  margin-top: 20px;
-}
-
-.contact-page__button {
-  margin-top: 10px;
-  font-size: 15px;
-  overflow-wrap: anywhere;
-}
-
-.delete-page__form {
+.menu-group {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: $spacing-2;
+}
+
+.danger-card {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-3;
+  padding: $spacing-4;
+  border-radius: $radius-xl;
+  border: 1px solid rgba(255, 59, 48, 0.3);
+  background: $danger-soft;
+}
+
+.contact-page {
+  &__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: $spacing-2;
+    padding: $spacing-6 $spacing-4;
+  }
+
+  &__title {
+    margin-top: $spacing-2;
+    font-size: $text-lg;
+    font-weight: $weight-semibold;
+    color: $text-strong;
+  }
+
+  .btn {
+    overflow-wrap: anywhere;
+  }
 }

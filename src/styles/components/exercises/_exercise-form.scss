@@ -1,0 +1,149 @@
+@use "../../variables" as *;
+
+.exercise-form {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-8;
+  flex: 1;
+}
+
+// Carte d'option activable (dégressif, supersets, prise, réglages machine).
+.option-card {
+  background: $card;
+  border: 1px solid $border;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-card;
+  transition: border-color $transition, background $transition;
+
+  &--on {
+    border-color: $border-strong;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: $spacing-3;
+    padding: $spacing-3 $spacing-4;
+    min-height: 64px;
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    cursor: pointer;
+  }
+
+  &__title {
+    font-size: $text-base;
+    font-weight: $weight-semibold;
+    color: $text-strong;
+  }
+
+  &__description {
+    font-size: $text-xs;
+    color: $muted;
+    line-height: 1.35;
+  }
+
+  // Dépliage animé (grid-template-rows 0fr → 1fr).
+  &__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 250ms ease;
+  }
+
+  &--on &__panel {
+    grid-template-rows: 1fr;
+  }
+
+  &__panel-inner {
+    overflow: hidden;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-3;
+    padding: $spacing-3 $spacing-4 $spacing-4;
+    border-top: 1px solid $border;
+
+    .hint {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: $text-xs;
+    }
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $spacing-3;
+  }
+
+  &__row-label {
+    font-size: $text-sm;
+    font-weight: $weight-semibold;
+    color: $muted;
+  }
+}
+
+.superset-list {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: $spacing-2;
+  }
+
+  &__main {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    gap: $spacing-2;
+    padding: 0 $spacing-3;
+    border-radius: $radius-md;
+    background: $background;
+    border: 1px solid $border;
+    text-align: left;
+    color: $muted;
+  }
+
+  &__name {
+    flex: 1;
+    min-width: 0;
+    font-size: $text-base;
+    font-weight: $weight-semibold;
+    color: $text-strong;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__meta {
+    font-size: $text-sm;
+    color: $secondary;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &__remove {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: $radius-full;
+    color: $muted;
+    background: $card-raised;
+  }
+}

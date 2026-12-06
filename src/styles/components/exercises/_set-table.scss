@@ -1,0 +1,282 @@
+@use "../../variables" as *;
+
+$set-col: 40px;
+
+.exercise-detail {
+  &__timer {
+    display: flex;
+    align-items: center;
+    gap: $spacing-2;
+    padding: $spacing-3 $spacing-4;
+    border-radius: $radius-lg;
+    border: 1px solid rgba(24, 255, 19, 0.35);
+    background: $primary-soft;
+    color: $primary;
+    font-size: $text-sm;
+    font-weight: $weight-semibold;
+  }
+
+  &__timer-value {
+    margin-left: auto;
+    font-size: $text-lg;
+    font-weight: $weight-bold;
+    color: $text-strong;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// ─── Réglages (tuiles) ───────────────────────────────────────────────────
+.setting-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $spacing-2;
+}
+
+.setting-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: $spacing-3;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+
+  &--wide {
+    grid-column: 1 / -1;
+  }
+
+  &__label {
+    font-size: $text-2xs;
+    font-weight: $weight-semibold;
+    color: $muted;
+    text-transform: uppercase;
+    letter-spacing: $letter-spacing-label;
+  }
+
+  &__value {
+    font-size: $text-lg;
+    font-weight: $weight-bold;
+    color: $primary;
+    overflow-wrap: anywhere;
+  }
+}
+
+// ─── Tableau des séries ─────────────────────────────────────────────────
+.set-table {
+  background: $card;
+  border: 1px solid $border;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-card;
+  overflow: hidden;
+
+  &__head {
+    display: grid;
+    grid-template-columns: $set-col 1fr 1fr $set-col;
+    gap: $spacing-2;
+    padding: $spacing-3 $spacing-3 $spacing-2;
+    font-size: $text-2xs;
+    font-weight: $weight-semibold;
+    color: $muted;
+    text-transform: uppercase;
+    letter-spacing: $letter-spacing-label;
+    text-align: center;
+    border-bottom: 1px solid $border;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.set-row {
+  position: relative;
+  overflow: hidden;
+
+  & + & {
+    border-top: 1px solid $border;
+  }
+
+  &__delete {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 96px;
+    background: $danger;
+    color: $white;
+    font-size: $text-sm;
+    font-weight: $weight-semibold;
+  }
+
+  &__content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-2;
+    padding: $spacing-2 $spacing-3;
+    background: $card;
+    transition: transform 200ms ease, background $transition;
+    touch-action: pan-y;
+
+    &--dragging {
+      transition: none;
+    }
+  }
+
+  &--active &__content {
+    background: linear-gradient(90deg, rgba(24, 255, 19, 0.07), $card 70%);
+    box-shadow: inset 3px 0 0 $primary;
+  }
+}
+
+.set-line {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  &__grid {
+    display: grid;
+    grid-template-columns: $set-col 1fr 1fr $set-col;
+    gap: $spacing-2;
+    align-items: center;
+  }
+
+  &__caption {
+    padding-left: calc(#{$set-col} + #{$spacing-2});
+    font-size: $text-2xs;
+    font-weight: $weight-semibold;
+    color: $muted;
+    text-transform: uppercase;
+    letter-spacing: $letter-spacing-label;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__number {
+    width: $set-col;
+    height: $set-col;
+    display: grid;
+    place-items: center;
+    border-radius: $radius-full;
+    background: $card-raised;
+    color: $muted;
+    font-size: $text-base;
+    font-weight: $weight-bold;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__badge {
+    width: $set-col;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    color: $muted;
+  }
+
+  &--drop-sets &__badge {
+    color: $secondary;
+  }
+
+  &--supersets &__badge {
+    color: $primary;
+  }
+
+  &__check {
+    width: $set-col;
+    height: $set-col;
+    display: grid;
+    place-items: center;
+    border-radius: $radius-sm;
+    border: 1.5px solid $border-strong;
+    color: transparent;
+    transition: background $transition, border-color $transition, color $transition;
+
+    &--checked {
+      background: $primary;
+      border-color: $primary;
+      color: $background;
+    }
+  }
+}
+
+.set-input {
+  min-width: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 $spacing-2;
+  border-radius: $radius-sm;
+  background: $background;
+  border: 1px solid $border;
+  cursor: text;
+  transition: border-color $transition, box-shadow $transition;
+
+  &:focus-within {
+    border-color: $secondary;
+    box-shadow: $focus-ring;
+  }
+
+  &__field {
+    width: 100%;
+    min-width: 0;
+    text-align: right;
+    font-size: $text-md;
+    font-weight: $weight-semibold;
+    color: $text-strong;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__unit {
+    flex-shrink: 0;
+    font-size: $text-xs;
+    color: $muted;
+  }
+}
+
+.set-line--sub .set-input {
+  height: 38px;
+
+  .set-input__field {
+    font-size: $text-input;
+  }
+}
+
+// États : série active (vert), terminées / précédentes, à venir (atténuées).
+.set-row--active .set-line__number {
+  background: $primary;
+  color: $background;
+}
+
+.set-row--active .set-line:first-child .set-input {
+  border-color: rgba(24, 255, 19, 0.45);
+}
+
+.set-row--done .set-line__number {
+  background: $primary-soft;
+  color: $primary;
+}
+
+.set-row--active,
+.set-row--done {
+  .set-input__unit {
+    color: $secondary;
+  }
+}
+
+.set-row--upcoming .set-input__field {
+  color: $text;
+}
+
+.set-row--checked {
+  .set-input {
+    border-style: dashed;
+    background: transparent;
+    cursor: default;
+  }
+
+  .set-input__field {
+    color: $muted;
+  }
+}

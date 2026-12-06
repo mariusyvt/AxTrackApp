@@ -1,9 +1,9 @@
 @use "../../variables" as *;
 
+// Champ avec icône (auth, mot de passe).
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
   min-width: 0;
 
   &__control {
@@ -11,15 +11,19 @@
     display: flex;
     align-items: center;
     width: 100%;
-    height: $row-height;
-    background: $second-background;
-    border: 2px solid transparent;
-    border-radius: $radius-input;
-    transition: border-color $transition;
+    min-height: $control-height;
+    background: $card;
+    border: 1px solid $border-strong;
+    border-radius: $radius-md;
+    transition: border-color $transition, box-shadow $transition;
 
-    &:focus-within,
-    &--focus {
+    &:focus-within {
       border-color: $secondary;
+      box-shadow: $focus-ring;
+
+      .field__icon {
+        color: $secondary;
+      }
     }
 
     &--error {
@@ -29,42 +33,24 @@
 
   &__icon {
     position: absolute;
-    left: 10px;
-    color: $primary;
+    left: 14px;
+    color: $muted;
     pointer-events: none;
     flex-shrink: 0;
+    transition: color $transition;
   }
 
   &__input {
     width: 100%;
-    height: 100%;
-    padding: 4px 12px 0 45px;
-    font-size: $font-input;
+    min-height: $control-height - 2px;
+    padding: 0 $spacing-4 0 44px;
+    font-size: $text-input;
     font-weight: $weight-medium;
-    letter-spacing: $letter-spacing;
-    color: $text;
+    color: $text-strong;
     min-width: 0;
 
     &--trailing {
       padding-right: 48px;
-    }
-
-    &--plain {
-      height: $row-height;
-      padding: 4px 14px 0;
-      background: $second-background;
-      border: 2px solid transparent;
-      border-radius: $radius-input;
-      text-align: center;
-
-      &:focus {
-        border-color: $secondary;
-      }
-    }
-
-    // Champ date : icône du calendrier natif lisible sur fond sombre.
-    &::-webkit-calendar-picker-indicator {
-      filter: invert(0.8);
     }
   }
 
@@ -75,7 +61,7 @@
     height: 44px;
     display: grid;
     place-items: center;
-    color: $placeholder;
+    color: $muted;
 
     &:hover {
       color: $text;
@@ -83,8 +69,74 @@
   }
 
   &__error {
-    font-size: $font-small;
+    font-size: $text-xs;
     color: $danger;
-    line-height: 1.2;
+    line-height: 1.3;
+    margin: $spacing-2 0 0 2px;
+  }
+}
+
+// Grande case numérique avec libellé (séries / poids / reps).
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $spacing-2;
+
+  &--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.metric-input {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-1;
+  padding: $spacing-3;
+  background: $card;
+  border: 1px solid $border-strong;
+  border-radius: $radius-md;
+  cursor: text;
+  transition: border-color $transition, box-shadow $transition;
+
+  &:focus-within {
+    border-color: $secondary;
+    box-shadow: $focus-ring;
+  }
+
+  &--flat {
+    background: $background;
+  }
+
+  &__label {
+    font-size: $text-2xs;
+    font-weight: $weight-semibold;
+    color: $muted;
+    text-transform: uppercase;
+    letter-spacing: $letter-spacing-label;
+  }
+
+  &__control {
+    display: flex;
+    align-items: baseline;
+    gap: $spacing-1;
+  }
+
+  &__field {
+    width: 100%;
+    min-width: 0;
+    font-size: 22px;
+    font-weight: $weight-semibold;
+    color: $text-strong;
+    font-variant-numeric: tabular-nums;
+
+    &::placeholder {
+      color: rgba(131, 131, 131, 0.5);
+    }
+  }
+
+  &__unit {
+    font-size: $text-sm;
+    font-weight: $weight-medium;
+    color: $muted;
   }
 }

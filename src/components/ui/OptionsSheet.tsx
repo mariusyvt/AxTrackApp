@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
 import { LucideIcon } from "lucide-react";
+import BottomSheet from "@/components/ui/BottomSheet";
+import IconBox from "@/components/ui/IconBox";
 
 export interface SheetOption {
     label: string;
@@ -19,21 +20,9 @@ interface OptionsSheetProps {
 
 /** Bottom sheet d'options (équivalent de l'OptionsModal RN). */
 export default function OptionsSheet({ open, onClose, options, title = "Options" }: OptionsSheetProps) {
-    useEffect(() => {
-        if (!open) return;
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === "Escape") onClose();
-        };
-        window.addEventListener("keydown", onKey);
-        return () => window.removeEventListener("keydown", onKey);
-    }, [open, onClose]);
-
-    if (!open) return null;
-
     return (
-        <div className="sheet" role="presentation" onClick={onClose}>
-            <div className="sheet__panel" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
-                <span className="sheet__handle" aria-hidden="true" />
+        <BottomSheet open={open} onClose={onClose} title={title}>
+            <div className="sheet__options">
                 {options.map(({ label, icon: Icon, onSelect, destructive }) => (
                     <button
                         key={label}
@@ -44,11 +33,16 @@ export default function OptionsSheet({ open, onClose, options, title = "Options"
                             onSelect();
                         }}
                     >
-                        <Icon size={22} />
+                        <IconBox tone={destructive ? "danger" : "green"}>
+                            <Icon />
+                        </IconBox>
                         <span>{label}</span>
                     </button>
                 ))}
             </div>
-        </div>
+            <button type="button" className="btn btn--secondary" onClick={onClose}>
+                Annuler
+            </button>
+        </BottomSheet>
     );
 }

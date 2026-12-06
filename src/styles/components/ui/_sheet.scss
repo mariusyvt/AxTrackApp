@@ -13,12 +13,16 @@
   &__panel {
     width: 100%;
     max-width: $content-width;
-    background: $background;
-    border-radius: $radius-sheet $radius-sheet 0 0;
-    padding: 12px 20px calc(20px + #{$safe-bottom});
+    max-height: calc(100dvh - #{$safe-top} - 24px);
+    overflow-y: auto;
+    background: $card;
+    border: 1px solid $border;
+    border-bottom: none;
+    border-radius: $radius-2xl $radius-2xl 0 0;
+    padding: $spacing-3 $spacing-5 calc(#{$spacing-5} + #{$safe-bottom});
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: $spacing-4;
     animation: slide-up 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
@@ -26,28 +30,57 @@
     width: 40px;
     height: 4px;
     border-radius: 4px;
-    background: $placeholder;
-    opacity: 0.5;
-    margin: 0 auto 12px;
+    background: $border-strong;
+    margin: 0 auto;
+  }
+
+  &__title {
+    font-size: $text-md;
+    font-weight: $weight-semibold;
+    color: $text-strong;
+    text-align: center;
+  }
+
+  &__subtitle {
+    font-size: $text-sm;
+    color: $muted;
+    text-align: center;
+    margin-top: -$spacing-3;
+  }
+
+  &__options {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-2;
   }
 
   &__option {
     display: flex;
     align-items: center;
-    gap: 14px;
-    min-height: 52px;
-    padding: 6px 8px 2px;
-    border-radius: $radius-input;
-    font-size: $font-link;
-    color: $text;
+    gap: $spacing-3;
+    min-height: 56px;
+    padding: $spacing-2 $spacing-3;
+    border-radius: $radius-md;
+    background: $background;
+    border: 1px solid $border;
+    font-size: $text-base;
+    font-weight: $weight-medium;
+    color: $text-strong;
     text-align: left;
+    transition: transform 150ms ease;
 
     &:active {
-      background: $second-background;
+      transform: scale(0.98);
     }
 
     &--danger {
       color: $danger;
     }
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-2;
   }
 }

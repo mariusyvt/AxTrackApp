@@ -1,33 +1,55 @@
 @use "../../variables" as *;
 
+.workout-form {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-8;
+  flex: 1;
+}
+
 .workout-card {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  height: 72px;
-  padding: 0 16px;
-  border-radius: $radius-card;
-  background: $secondary;
-  transition: transform $transition;
+  gap: $spacing-3;
+  padding: $spacing-4;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-card;
+  transition: transform 120ms ease, border-color $transition;
 
   &:active {
-    transform: scale(0.98);
+    transform: scale(0.99);
+    border-color: $border-strong;
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 
   &__name {
-    font-size: 28px;
-    font-weight: $weight-black;
-    color: $background;
-    line-height: 1;
+    font-size: $text-md;
+    font-weight: $weight-semibold;
+    color: $text-strong;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    min-width: 0;
+  }
+
+  &__meta {
+    font-size: $text-xs;
+    color: $muted;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   &__chevron {
-    color: $primary;
     flex-shrink: 0;
+    color: $muted;
   }
 }

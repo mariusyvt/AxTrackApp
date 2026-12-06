@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { CircleAlert, HelpCircle, Pencil, TriangleAlert } from "lucide-react";
 
 export interface DialogRequest {
     kind: "confirm" | "alert" | "prompt";
@@ -57,6 +58,20 @@ export default function ConfirmDialog({ request }: { request: DialogRequest }) {
                 onClick={(e) => e.stopPropagation()}
                 onSubmit={handleSubmit}
             >
+                <span
+                    className={`dialog__icon ${destructive ? "dialog__icon--danger" : kind === "alert" ? "dialog__icon--warning" : ""}`}
+                    aria-hidden="true"
+                >
+                    {destructive ? (
+                        <TriangleAlert size={26} />
+                    ) : kind === "alert" ? (
+                        <CircleAlert size={26} />
+                    ) : kind === "prompt" ? (
+                        <Pencil size={24} />
+                    ) : (
+                        <HelpCircle size={26} />
+                    )}
+                </span>
                 {title && (
                     <h2 id="dialog-title" className="dialog__title">
                         {title}
@@ -68,7 +83,7 @@ export default function ConfirmDialog({ request }: { request: DialogRequest }) {
                 {kind === "prompt" && (
                     <input
                         ref={inputRef}
-                        className="dialog__input"
+                        className="text-input dialog__input"
                         value={value}
                         placeholder={request.placeholder}
                         maxLength={request.maxLength}

@@ -1,51 +1,82 @@
 // ─── Palette AxTrack (thème sombre unique) ───────────────────────────────
-$primary: #18FF13; // vert : titres, accents, éléments actifs, « + »
-$secondary: #FF3400; // orange : boutons principaux, cartes, focus
+$primary: #18FF13; // vert : titres, accents, éléments actifs
+$secondary: #FF3400; // orange : actions principales, sélection, focus
 $background: #1A1A1A;
-$second-background: #242424; // inputs, lignes, cartes
+$second-background: #242424; // cartes, champs
+$card: $second-background;
+$card-raised: #2E2E2E; // éléments posés sur une carte
 $today: #292929;
 $placeholder: #838383;
+$muted: $placeholder;
 $text: #DDDDDD;
+$text-strong: #F5F5F5;
 $danger: #FF3B30;
-$chip-selected: rgba(255, 52, 0, 0.5);
+$white: #FFFFFF;
+
+// Teintes douces (fond des icon-box, états sélectionnés), façon Fylt.
+$primary-soft: rgba(24, 255, 19, 0.12);
+$secondary-soft: rgba(255, 52, 0, 0.14);
+$danger-soft: rgba(255, 59, 48, 0.14);
+$chip-selected: $secondary-soft;
+
+$border: rgba(255, 255, 255, 0.08);
+$border-strong: rgba(255, 255, 255, 0.16);
 $selection: #FF6B4A;
-$backdrop: rgba(0, 0, 0, 0.5);
+$backdrop: rgba(0, 0, 0, 0.6);
+
+$shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
+$shadow-primary: 0 8px 24px rgba(255, 52, 0, 0.25);
+$shadow-float: 0 12px 32px rgba(0, 0, 0, 0.5);
+$focus-ring: 0 0 0 3px rgba(255, 52, 0, 0.18);
 
 // ─── Typographie ─────────────────────────────────────────────────────────
 // Inter (comme Fylt), chargée via next/font/google.
 $font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+$weight-regular: 400;
 $weight-medium: 500;
 $weight-semibold: 600;
 $weight-bold: 700;
 $weight-black: 900;
 
-$font-page-title: 30px;
-$font-form-title: 26px;
-$font-header-title: 18px;
-$font-input: 18px; // ≥ 16px : pas de zoom iOS au focus
-$font-row: 17px;
-$font-button: 18px;
-$font-label: 15px;
-$font-link: 15px;
-$font-small: 13px;
+$text-2xs: 11px;
+$text-xs: 12px;
+$text-sm: 14px;
+$text-base: 15px;
+$text-input: 16px; // ≥ 16px : pas de zoom iOS au focus
+$text-md: 17px;
+$text-lg: 20px;
+$text-xl: 24px;
+$text-2xl: 28px;
+$text-3xl: 40px;
 
-$letter-spacing: -0.3px;
+$letter-spacing: -0.2px;
+$letter-spacing-title: -0.025em;
+$letter-spacing-label: 0.06em;
+
+// ─── Espacements (échelle Fylt) ──────────────────────────────────────────
+$spacing-1: 4px;
+$spacing-2: 8px;
+$spacing-3: 12px;
+$spacing-4: 16px;
+$spacing-5: 20px;
+$spacing-6: 24px;
+$spacing-8: 32px;
 
 // ─── Dimensions ──────────────────────────────────────────────────────────
 $content-width: 448px;
-$row-height: 54px;
-$auth-input-height: 50px;
-$page-padding: 20px;
+$page-padding: $spacing-6;
+$control-height: 52px;
 
-$radius-input: 5px;
-$radius-plus: 7px;
-$radius-card: 8px;
-$radius-popover: 10px;
-$radius-day: 12px;
-$radius-sheet: 20px;
-$radius-chip: 25px;
+$radius-sm: 10px;
+$radius-md: 14px; // champs, segments
+$radius-lg: 16px; // boutons
+$radius-xl: 20px; // cartes, menu
+$radius-2xl: 24px; // modales, bottom sheets
+$radius-3xl: 28px; // carte des formulaires d'auth
+$radius-full: 999px;
 
 $nav-height: 64px;
+$nav-offset: 12px;
 $transition: 200ms ease;
 
 // ─── Safe areas iOS ──────────────────────────────────────────────────────
@@ -54,6 +85,7 @@ $safe-bottom: env(safe-area-inset-bottom, 0px);
 $safe-left: env(safe-area-inset-left, 0px);
 $safe-right: env(safe-area-inset-right, 0px);
 
+$z-sticky: 50;
 $z-nav: 100;
 $z-overlay: 200;
 $z-sheet: 300;

@@ -1,0 +1,57 @@
+@use "../../variables" as *;
+
+// En-tête de page (style `.page-header` de Fylt).
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $spacing-3;
+    min-height: 40px;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: $spacing-2;
+    margin-left: auto;
+  }
+
+  &__titles {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-1;
+    min-width: 0;
+  }
+
+  &__eyebrow {
+    font-size: $text-sm;
+    font-weight: $weight-semibold;
+    color: $primary;
+  }
+
+  &__title {
+    font-size: $text-xl;
+    font-weight: $weight-semibold;
+    letter-spacing: $letter-spacing-title;
+    color: $text-strong;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  &__subtitle {
+    font-size: $text-sm;
+    color: $muted;
+    line-height: 1.45;
+  }
+
+  // Pages racines (onglets) : titre plus grand, en vert AxTrack.
+  &--root &__title {
+    font-size: $text-2xl;
+    color: $primary;
+  }
+}

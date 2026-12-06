@@ -1,32 +1,50 @@
 @use "../variables" as *;
 
+// Barre d'onglets flottante en pilule (style Fylt).
 .bottom-nav {
   position: fixed;
-  inset: auto 0 0;
+  left: 50%;
+  bottom: calc(#{$nav-offset} + #{$safe-bottom});
+  transform: translateX(-50%);
   z-index: $z-nav;
-  background: $background;
-  border-top: 1px solid rgba(131, 131, 131, 0.15);
-  padding: 0 $safe-right $safe-bottom $safe-left;
+  width: min(calc(100% - #{$page-padding * 2}), 340px);
 
   &__inner {
-    max-width: $content-width;
     height: $nav-height;
-    margin: 0 auto;
+    padding: 6px;
     display: flex;
     align-items: center;
-    justify-content: space-around;
+    justify-content: space-between;
+    gap: $spacing-1;
+    border-radius: $radius-full;
+    background: rgba(36, 36, 36, 0.85);
+    border: 1px solid $border-strong;
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    box-shadow: $shadow-float;
   }
 
   &__link {
-    width: 64px;
-    height: 52px;
-    display: grid;
-    place-items: center;
-    color: $placeholder;
-    transition: color $transition;
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: $radius-full;
+    color: $muted;
+    transition: color $transition, background $transition;
 
     &--active {
       color: $primary;
+      background: $primary-soft;
     }
+  }
+
+  &__label {
+    font-size: $text-2xs;
+    font-weight: $weight-semibold;
+    letter-spacing: 0.01em;
   }
 }
