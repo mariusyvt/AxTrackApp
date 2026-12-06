@@ -1,0 +1,54 @@
+@use "../../variables" as *;
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: $z-sheet;
+  background: $backdrop;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fade-in 200ms ease;
+
+  &__panel {
+    width: 100%;
+    max-width: $content-width;
+    background: $background;
+    border-radius: $radius-sheet $radius-sheet 0 0;
+    padding: 12px 20px calc(20px + #{$safe-bottom});
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    animation: slide-up 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  &__handle {
+    width: 40px;
+    height: 4px;
+    border-radius: 4px;
+    background: $placeholder;
+    opacity: 0.5;
+    margin: 0 auto 12px;
+  }
+
+  &__option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 52px;
+    padding: 6px 8px 2px;
+    border-radius: $radius-input;
+    font-size: $font-link;
+    letter-spacing: 1px;
+    color: $text;
+    text-align: left;
+
+    &:active {
+      background: $second-background;
+    }
+
+    &--danger {
+      color: $danger;
+    }
+  }
+}

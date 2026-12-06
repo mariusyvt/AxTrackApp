@@ -1,0 +1,91 @@
+@use "../../variables" as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+
+  &__control {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: $row-height;
+    background: $second-background;
+    border: 2px solid transparent;
+    border-radius: $radius-input;
+    transition: border-color $transition;
+
+    &:focus-within,
+    &--focus {
+      border-color: $secondary;
+    }
+
+    &--error {
+      border-color: $danger;
+    }
+  }
+
+  &__icon {
+    position: absolute;
+    left: 10px;
+    color: $primary;
+    pointer-events: none;
+    flex-shrink: 0;
+  }
+
+  &__input {
+    width: 100%;
+    height: 100%;
+    padding: 4px 12px 0 45px;
+    font-size: $font-input;
+    font-weight: $weight-medium;
+    letter-spacing: $letter-spacing;
+    color: $text;
+    min-width: 0;
+
+    &--trailing {
+      padding-right: 48px;
+    }
+
+    &--plain {
+      height: $row-height;
+      padding: 4px 14px 0;
+      background: $second-background;
+      border: 2px solid transparent;
+      border-radius: $radius-input;
+      text-align: center;
+
+      &:focus {
+        border-color: $secondary;
+      }
+    }
+
+    // Champ date : icône du calendrier natif lisible sur fond sombre.
+    &::-webkit-calendar-picker-indicator {
+      filter: invert(0.8);
+    }
+  }
+
+  &__toggle {
+    position: absolute;
+    right: 4px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    color: $placeholder;
+
+    &:hover {
+      color: $text;
+    }
+  }
+
+  &__error {
+    font-size: $font-small;
+    letter-spacing: 1px;
+    color: $danger;
+    line-height: 1.2;
+  }
+}

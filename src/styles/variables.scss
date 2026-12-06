@@ -1,0 +1,61 @@
+// ─── Palette AxTrack (thème sombre unique) ───────────────────────────────
+$primary: #18FF13; // vert : titres, accents, éléments actifs, « + »
+$secondary: #FF3400; // orange : boutons principaux, cartes, focus
+$background: #1A1A1A;
+$second-background: #242424; // inputs, lignes, cartes
+$today: #292929;
+$placeholder: #838383;
+$text: #DDDDDD;
+$danger: #FF3B30;
+$chip-selected: rgba(255, 52, 0, 0.5);
+$selection: #FF6B4A;
+$backdrop: rgba(0, 0, 0, 0.5);
+
+// ─── Typographie ─────────────────────────────────────────────────────────
+// MangoGrotesque est très condensée : les tailles RN (px) sont conservées.
+$font-family: var(--font-mango), "Arial Narrow", sans-serif;
+$weight-medium: 500;
+$weight-semibold: 600;
+$weight-bold: 700;
+$weight-black: 900;
+
+$font-page-title: 45px;
+$font-form-title: 34px;
+$font-header-title: 30px;
+$font-input: 28px;
+$font-row: 30px;
+$font-button: 32px;
+$font-label: 24px;
+$font-link: 22px;
+$font-small: 18px;
+
+$letter-spacing: 2px;
+
+// ─── Dimensions ──────────────────────────────────────────────────────────
+$content-width: 448px;
+$row-height: 54px;
+$auth-input-height: 50px;
+$page-padding: 20px;
+
+$radius-input: 5px;
+$radius-plus: 7px;
+$radius-card: 8px;
+$radius-popover: 10px;
+$radius-day: 12px;
+$radius-sheet: 20px;
+$radius-chip: 25px;
+
+$nav-height: 64px;
+$transition: 200ms ease;
+
+// ─── Safe areas iOS ──────────────────────────────────────────────────────
+$safe-top: env(safe-area-inset-top, 0px);
+$safe-bottom: env(safe-area-inset-bottom, 0px);
+$safe-left: env(safe-area-inset-left, 0px);
+$safe-right: env(safe-area-inset-right, 0px);
+
+$z-nav: 100;
+$z-overlay: 200;
+$z-sheet: 300;
+$z-dialog: 400;
+$z-toast: 500;

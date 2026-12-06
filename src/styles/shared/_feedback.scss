@@ -1,0 +1,23 @@
+@use "../variables" as *;
+
+.banner {
+  padding: 12px 16px;
+  border-radius: $radius-input;
+  font-size: $font-small;
+  letter-spacing: 1px;
+  line-height: 1.25;
+  margin-bottom: 20px;
+  border: 2px solid;
+
+  &--success {
+    color: $primary;
+    border-color: $primary;
+    background: rgba(24, 255, 19, 0.08);
+  }
+
+  &--error {
+    color: $danger;
+    border-color: $danger;
+    background: rgba(255, 59, 48, 0.08);
+  }
+}

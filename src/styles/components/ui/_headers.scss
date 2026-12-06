@@ -1,0 +1,82 @@
+@use "../../variables" as *;
+
+.stack-header {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  min-height: 52px;
+  margin-bottom: 16px;
+  gap: 8px;
+
+  &__back {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    margin-left: -10px;
+    color: inherit;
+  }
+
+  &__title {
+    font-size: $font-header-title;
+    font-weight: $weight-semibold;
+    letter-spacing: $letter-spacing;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-top: 4px;
+  }
+
+  &__right {
+    display: flex;
+    justify-content: flex-end;
+    // Laisse le bouton « Valider » déborder de la colonne de 48px si besoin.
+    min-width: max-content;
+    justify-self: end;
+  }
+
+  &--default {
+    color: $primary;
+  }
+
+  &--accent {
+    color: $background;
+    margin-bottom: 0;
+  }
+}
+
+.form-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+
+  &__action {
+    font-size: $font-label;
+    letter-spacing: 1px;
+    color: $placeholder;
+    justify-self: start;
+    padding: 8px 0;
+
+    &--submit {
+      justify-self: end;
+      color: $secondary;
+
+      &:disabled {
+        color: $placeholder;
+        opacity: 0.6;
+      }
+    }
+  }
+
+  &__title {
+    font-size: $font-form-title;
+    font-weight: $weight-semibold;
+    letter-spacing: $letter-spacing;
+    color: $primary;
+    text-align: center;
+    padding-top: 4px;
+  }
+}

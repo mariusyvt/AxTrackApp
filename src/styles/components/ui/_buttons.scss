@@ -1,0 +1,96 @@
+@use "../../variables" as *;
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: $row-height;
+  padding: 6px 16px 2px;
+  border-radius: $radius-input;
+  font-size: $font-button;
+  font-weight: $weight-medium;
+  letter-spacing: $letter-spacing;
+  text-align: center;
+  transition: opacity $transition, transform $transition;
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  &--primary {
+    background: $secondary;
+    color: $text;
+  }
+
+  &--primary-green {
+    background: $primary;
+    color: $background;
+    font-size: 24px;
+  }
+
+  &--outline {
+    border: 2px solid $secondary;
+    color: $secondary;
+  }
+
+  &--ghost {
+    color: $placeholder;
+  }
+
+  &--danger {
+    background: $danger;
+    color: $text;
+  }
+}
+
+.icon-button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: inherit;
+  flex-shrink: 0;
+
+  &:active {
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+
+.header-link {
+  font-size: $font-label;
+  letter-spacing: 1px;
+  color: $secondary;
+  padding: 8px 4px;
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+.plus-button {
+  width: 52px;
+  height: 52px;
+  margin: 20px auto 0;
+  display: grid;
+  place-items: center;
+  border-radius: $radius-plus;
+  background: $primary;
+  color: $background;
+  flex-shrink: 0;
+  transition: transform $transition, opacity $transition;
+
+  &:active {
+    transform: scale(0.94);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}

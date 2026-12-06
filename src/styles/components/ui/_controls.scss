@@ -1,0 +1,79 @@
+@use "../../variables" as *;
+
+.switch {
+  position: relative;
+  width: 51px;
+  height: 31px;
+  border-radius: 31px;
+  background: $primary;
+  flex-shrink: 0;
+  transition: background $transition;
+
+  &__thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    background: $text;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    transition: transform $transition;
+  }
+
+  &--on {
+    background: $secondary;
+
+    .switch__thumb {
+      transform: translateX(20px);
+    }
+  }
+}
+
+.chip {
+  flex-shrink: 0;
+  border: 2px solid $placeholder;
+  border-radius: $radius-chip;
+  padding: 6px 15px 2px;
+  font-size: $font-input;
+  letter-spacing: 1px;
+  color: $placeholder;
+  white-space: nowrap;
+  transition: background $transition, border-color $transition, color $transition;
+
+  &--selected {
+    background: $chip-selected;
+    border-color: $secondary;
+    color: $text;
+  }
+}
+
+.number-picker {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 4px 2px;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &__value {
+    flex: 0 0 44px;
+    height: 48px;
+    border-radius: $radius-input;
+    font-size: $font-input;
+    color: $placeholder;
+    scroll-snap-align: center;
+    padding-top: 4px;
+    transition: background $transition, color $transition;
+
+    &--selected {
+      background: $secondary;
+      color: $background;
+      font-weight: $weight-bold;
+    }
+  }
+}

@@ -1,0 +1,81 @@
+@use "../../variables" as *;
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  z-index: $z-dialog;
+  background: $backdrop;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  animation: fade-in 150ms ease;
+
+  &__panel {
+    width: 100%;
+    max-width: 340px;
+    background: $second-background;
+    border-radius: 14px;
+    padding: 22px 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: pop-in 180ms ease;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  }
+
+  &__title {
+    font-size: $font-header-title;
+    font-weight: $weight-semibold;
+    letter-spacing: 1px;
+    color: $primary;
+    text-align: center;
+  }
+
+  &__message {
+    font-size: 20px;
+    letter-spacing: 0.5px;
+    line-height: 1.25;
+    color: $text;
+    text-align: center;
+  }
+
+  &__input {
+    height: 50px;
+    padding: 4px 12px 0;
+    border-radius: $radius-input;
+    border: 2px solid transparent;
+    background: $background;
+    font-size: 24px;
+    letter-spacing: 1px;
+
+    &:focus {
+      border-color: $secondary;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  &__button {
+    flex: 1;
+    min-height: 48px;
+    border-radius: $radius-input;
+    font-size: $font-label;
+    letter-spacing: 1px;
+    color: $text;
+    background: $background;
+    padding-top: 4px;
+
+    &--primary {
+      background: $secondary;
+      color: $text;
+    }
+
+    &--danger {
+      background: $danger;
+    }
+  }
+}

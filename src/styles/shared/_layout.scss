@@ -1,0 +1,85 @@
+@use "../variables" as *;
+
+.app {
+  min-height: 100dvh;
+  padding-top: $safe-top;
+  padding-left: $safe-left;
+  padding-right: $safe-right;
+  padding-bottom: $safe-bottom;
+
+  &--with-nav {
+    padding-bottom: calc(#{$nav-height} + #{$safe-bottom} + 16px);
+  }
+}
+
+.page-shell {
+  width: 100%;
+  max-width: $content-width;
+  margin: 0 auto;
+  padding: 30px $page-padding 40px;
+  display: flex;
+  flex-direction: column;
+
+  &--form {
+    padding-top: 20px;
+    gap: 16px;
+  }
+}
+
+.page-title {
+  font-size: $font-page-title;
+  font-weight: $weight-semibold;
+  color: $primary;
+  letter-spacing: $letter-spacing;
+  margin: 0 10px 24px;
+
+  &--center {
+    text-align: center;
+    margin: 0 0 40px;
+  }
+}
+
+.separator {
+  border: none;
+  height: 1px;
+  background: $placeholder;
+  opacity: 0.3;
+  margin: 20px 0;
+}
+
+.text-block {
+  font-size: $font-link;
+  letter-spacing: 1px;
+  line-height: 1.25;
+  color: $text;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 10px 0 30px;
+
+  ul {
+    list-style: disc;
+    padding-left: 24px;
+  }
+
+  strong {
+    color: $secondary;
+    font-weight: $weight-bold;
+  }
+}
+
+.hint {
+  font-size: $font-small;
+  color: $placeholder;
+  letter-spacing: 1px;
+  line-height: 1.2;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

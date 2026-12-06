@@ -1,0 +1,45 @@
+# Front AxTrack (PWA Next.js) derrière Traefik.
+# Variables lues dans .env : NEXT_PUBLIC_API_URL (injectée au build) et APP_DOMAIN (ex. axtrack.fr).
+services:
+  frontend:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+    container_name: axtrack-frontend
+    restart: unless-stopped
+    env_file:
+      - .env
+    networks:
+      - traefik-network
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 512m
+    cpus: 0.5
+    pids_limit: 200
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik-network"
+
+      - "traefik.http.routers.axtrack-front.rule=Host(`${APP_DOMAIN}`)"
+      - "traefik.http.routers.axtrack-front.entrypoints=websecure"
+      - "traefik.http.routers.axtrack-front.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.axtrack-front.middlewares=secure-headers@file,web-ratelimit@file"
+      - "traefik.http.routers.axtrack-front.service=axtrack-front"
+
+      - "traefik.http.services.axtrack-front.loadbalancer.server.port=3000"
+
+networks:
+  traefik-network:
+    external: true

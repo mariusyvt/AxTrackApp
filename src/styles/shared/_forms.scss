@@ -1,0 +1,31 @@
+@use "../variables" as *;
+
+.form-error,
+.form-success {
+  font-size: $font-small;
+  letter-spacing: 1px;
+  line-height: 1.2;
+}
+
+.form-error {
+  color: $danger;
+}
+
+.form-success {
+  color: $primary;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: $font-link;
+  letter-spacing: 1px;
+  cursor: pointer;
+
+  input {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+}
