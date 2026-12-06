@@ -1,0 +1,32 @@
+@use "../variables" as *;
+
+.bottom-nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: $z-nav;
+  background: $background;
+  border-top: 1px solid rgba(131, 131, 131, 0.15);
+  padding: 0 $safe-right $safe-bottom $safe-left;
+
+  &__inner {
+    max-width: $content-width;
+    height: $nav-height;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+  }
+
+  &__link {
+    width: 64px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    color: $placeholder;
+    transition: color $transition;
+
+    &--active {
+      color: $primary;
+    }
+  }
+}

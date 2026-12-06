@@ -1,0 +1,40 @@
+"use client";
+
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { AuthProvider } from "@/context/AuthContext";
+import { FeedbackProvider } from "@/context/FeedbackContext";
+import { WorkoutSessionProvider } from "@/context/WorkoutSessionContext";
+import { useAuth } from "@/hooks/useAuth";
+import BottomNavbar, { isBottomNavHidden } from "@/components/BottomNavbar";
+
+function LayoutContent({ children }: { children: React.ReactNode }) {
+    const { isAuthenticated } = useAuth();
+    const pathname = usePathname();
+    const withNav = isAuthenticated && !isBottomNavHidden(pathname);
+
+    return (
+        <div className={`app ${withNav ? "app--with-nav" : ""}`}>
+            {children}
+            {isAuthenticated && <BottomNavbar />}
+        </div>
+    );
+}
+
+export default function AppShell({ children }: { children: React.ReactNode }) {
+    useEffect(() => {
+        if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
+            navigator.serviceWorker.register("/sw.js").catch(() => {});
+        }
+    }, []);
+
+    return (
+        <FeedbackProvider>
+            <AuthProvider>
+                <WorkoutSessionProvider>
+                    <LayoutContent>{children}</LayoutContent>
+                </WorkoutSessionProvider>
+            </AuthProvider>
+        </FeedbackProvider>
+    );
+}
