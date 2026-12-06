@@ -35,11 +35,8 @@
   }
 
   &__title {
-    font-size: $text-xl;
-    font-weight: $weight-semibold;
-    letter-spacing: $letter-spacing-title;
+    @include display-title(36px);
     color: $text-strong;
-    line-height: 1.2;
     overflow-wrap: anywhere;
   }
 
@@ -51,7 +48,8 @@
 
   // Pages racines (onglets) : titre plus grand, en vert AxTrack.
   &--root &__title {
-    font-size: $text-2xl;
+    font-size: 48px;
+    letter-spacing: 2px;
     color: $primary;
   }
 }

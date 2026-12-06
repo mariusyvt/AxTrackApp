@@ -32,6 +32,8 @@ $focus-ring: 0 0 0 3px rgba(255, 52, 0, 0.18);
 // ─── Typographie ─────────────────────────────────────────────────────────
 // Inter (comme Fylt), chargée via next/font/google.
 $font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+// MangoGrotesque (police d'origine d'AxTrack), très condensée : titres uniquement.
+$font-display: var(--font-mango), "Arial Narrow", sans-serif;
 $weight-regular: 400;
 $weight-medium: 500;
 $weight-semibold: 600;
@@ -52,6 +54,16 @@ $text-3xl: 40px;
 $letter-spacing: -0.2px;
 $letter-spacing-title: -0.025em;
 $letter-spacing-label: 0.06em;
+$letter-spacing-display: 1px;
+
+// Titres en MangoGrotesque.
+@mixin display-title($size, $weight: 600) {
+  font-family: $font-display;
+  font-size: $size;
+  font-weight: $weight;
+  letter-spacing: $letter-spacing-display;
+  line-height: 0.95;
+}
 
 // ─── Espacements (échelle Fylt) ──────────────────────────────────────────
 $spacing-1: 4px;

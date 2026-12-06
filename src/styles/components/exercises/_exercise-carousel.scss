@@ -78,10 +78,7 @@
   }
 
   &__title {
-    font-size: $text-2xl;
-    font-weight: $weight-black;
-    letter-spacing: $letter-spacing-title;
-    line-height: 1.1;
+    @include display-title(52px, $weight-black);
     text-transform: uppercase;
     overflow-wrap: anywhere;
   }

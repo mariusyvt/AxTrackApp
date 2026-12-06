@@ -1,6 +1,6 @@
 # Guide de style
 
-AxTrack reprend la **structure visuelle de Fylt** (cartes arrondies, champs à libellés, menus à pastilles d'icône, sections titrées, action principale collée en bas) mais garde **ses couleurs** : un thème sombre unique, un vert néon pour les accents et un orange pour les actions. La police est **Inter**, comme dans Fylt.
+AxTrack reprend la **structure visuelle de Fylt** (cartes arrondies, champs à libellés, menus à pastilles d'icône, sections titrées, action principale collée en bas) mais garde **ses couleurs** : un thème sombre unique, un vert néon pour les accents et un orange pour les actions. Le texte est en **Inter**, comme dans Fylt, et les titres gardent la police d'origine **MangoGrotesque**.
 
 ## Palette (`src/styles/variables.scss`)
 
@@ -21,7 +21,22 @@ AxTrack reprend la **structure visuelle de Fylt** (cartes arrondies, champs à l
 
 ## Typographie
 
-Inter est chargée par `next/font/google` dans `src/app/layout.tsx` et exposée dans la variable CSS `--font-inter`. Les fichiers sont auto-hébergés au build.
+Deux polices sont chargées dans `src/app/layout.tsx` :
+
+- **Inter** (`next/font/google`, variable `--font-inter`, jeton `$font-family`) pour tout le texte ;
+- **MangoGrotesque** (`next/font/local` depuis `src/fonts/`, variable `--font-mango`, jeton `$font-display`), réservée aux **titres**.
+
+MangoGrotesque est très condensée, ses tailles sont donc plus grandes. Elle s'applique avec le mixin `@include display-title($size, $weight)` :
+
+| Titre | Taille / graisse |
+|---|---|
+| Titre d'onglet (`PageHeader root`, vert) | 48px SemiBold, espacement 2px |
+| Titre de page secondaire | 36px SemiBold |
+| Titre d'auth et hors ligne (vert / blanc) | 44px SemiBold |
+| Nom de l'exercice (carrousel orange) | 52px Black |
+| Nom de séance (carte orange) | 60px Black, `#1A1A1A` |
+
+Inter garde l'échelle suivante :
 
 | Jeton | Taille | Usage |
 |---|---|---|
@@ -29,7 +44,7 @@ Inter est chargée par `next/font/google` dans `src/app/layout.tsx` et exposée 
 | `$text-sm` / `$text-base` | 14 / 15px | Sous-titres, texte courant, lignes de menu |
 | `$text-input` | 16px | Champs (jamais moins, sinon iOS zoome au focus) |
 | `$text-md` / `$text-lg` | 17 / 20px | Noms de cartes, valeurs |
-| `$text-xl` / `$text-2xl` | 24 / 28px | Titre de page / titre d'onglet (vert) |
+| `$text-xl` / `$text-2xl` | 24 / 28px | Grandes valeurs (stats, chrono) |
 
 Graisses : `$weight-regular` à `$weight-black` (400 à 900).
 
@@ -95,7 +110,7 @@ toast("Séance créée");
 
 Composants métier :
 
-- `workouts/` : `WorkoutCard`, `WorkoutForm`, `DayPicker`, `SessionCard`, `ExerciseItem` ;
+- `workouts/` : `WorkoutCard` (carte orange, nom en gros en MangoGrotesque Black), `WorkoutForm`, `DayPicker`, `SessionCard`, `ExerciseItem` ;
 - `exercises/` : `ExerciseForm`, `SupersetSheet`, `ExerciseCarousel`, `SetRow` ;
 - `home/WeekDays`, `auth/AuthHeader` ;
 - icônes custom dans `icons/` (`HandIcon`, `DumbellCrossIcon`).

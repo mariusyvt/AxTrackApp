@@ -9,8 +9,7 @@
 
   &__title {
     margin-top: $spacing-2;
-    font-size: $text-2xl;
-    font-weight: $weight-bold;
+    @include display-title(44px);
     color: $text-strong;
   }
 

@@ -25,7 +25,7 @@ Ce dépôt contient le front, une **Progressive Web App Next.js** installable su
 |---|---|
 | Framework | Next.js 16 (App Router, `output: "standalone"`), React 19 |
 | Langage | TypeScript strict (alias `@/*` → `src/*`) |
-| Styles | Sass global (BEM), police Inter (comme Fylt) via `next/font/google` |
+| Styles | Sass global (BEM), Inter (comme Fylt) pour le texte, MangoGrotesque (`src/fonts/`) pour les titres |
 | Icônes | lucide-react, plus des SVG maison dans `src/components/icons/` |
 | Données | `fetch` natif (`apiFetch` / `apiFetchJson`), cookies `credentials: "include"` |
 | Tests | Vitest, Testing Library, jsdom |

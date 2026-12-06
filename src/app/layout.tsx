@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "@/styles/main.scss";
 import AppShell from "./AppShell";
 
@@ -8,6 +9,19 @@ const inter = Inter({
     weight: ["400", "500", "600", "700", "800", "900"],
     variable: "--font-inter",
     display: "swap",
+});
+
+// Police d'origine d'AxTrack, réservée aux titres.
+const mango = localFont({
+    src: [
+        { path: "../fonts/MangoGrotesque-Medium.ttf", weight: "500", style: "normal" },
+        { path: "../fonts/MangoGrotesque-SemiBold.ttf", weight: "600", style: "normal" },
+        { path: "../fonts/MangoGrotesque-Bold.ttf", weight: "700", style: "normal" },
+        { path: "../fonts/MangoGrotesque-Black.ttf", weight: "900", style: "normal" },
+    ],
+    variable: "--font-mango",
+    display: "swap",
+    fallback: ["Arial Narrow", "sans-serif"],
 });
 
 export const metadata: Metadata = {
@@ -41,7 +55,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="fr" className={inter.variable}>
+        <html lang="fr" className={`${inter.variable} ${mango.variable}`}>
             <body>
                 <AppShell>{children}</AppShell>
             </body>

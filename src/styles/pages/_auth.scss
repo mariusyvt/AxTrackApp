@@ -48,10 +48,8 @@
   }
 
   &__title {
-    font-size: $text-2xl;
-    font-weight: $weight-bold;
-    color: $text-strong;
-    letter-spacing: $letter-spacing-title;
+    @include display-title(44px);
+    color: $primary;
   }
 
   &__subtitle {
