@@ -1,0 +1,45 @@
+import { apiFetchJson } from "@/api/config/api.config";
+import { ApiResponse } from "@/types/api.types";
+import {
+    CreateExercisePayload,
+    Exercise,
+    ExerciseSet,
+    PatchExercisePayload,
+    PatchSetPayload,
+    SetKind,
+    SupersetSet,
+} from "@/types/exercise.types";
+
+export const createExercise = async (workoutId: number, payload: CreateExercisePayload) =>
+    apiFetchJson<ApiResponse<Exercise>>(`/workouts/${workoutId}/exercises`, { method: "POST", json: payload });
+
+export const getExercise = async (id: number) =>
+    apiFetchJson<ApiResponse<Exercise>>(`/exercises/${id}`, { method: "GET" });
+
+export const updateExercise = async (id: number, payload: PatchExercisePayload) =>
+    apiFetchJson<ApiResponse<Exercise>>(`/exercises/${id}`, { method: "PATCH", json: payload });
+
+export const deleteExercise = async (id: number) =>
+    apiFetchJson<ApiResponse<unknown>>(`/exercises/${id}`, { method: "DELETE" });
+
+// --- Séries (sets), drop sets et supersets : même contrat sous /exercises/:id/{kind} ---
+
+/** Ajoute une série en fin de liste ; sans poids/reps, l'API recopie la dernière série. */
+export const addSet = async (exerciseId: number, kind: "sets" | "drop-sets") =>
+    apiFetchJson<ApiResponse<ExerciseSet>>(`/exercises/${exerciseId}/${kind}`, { method: "POST", json: {} });
+
+/** Ajoute une série au superset `name` (poids/reps recopiés de sa dernière série). */
+export const addSupersetSet = async (exerciseId: number, name: string) =>
+    apiFetchJson<ApiResponse<SupersetSet>>(`/exercises/${exerciseId}/supersets`, {
+        method: "POST",
+        json: { name },
+    });
+
+export const updateSetRow = async (exerciseId: number, kind: SetKind, setId: number, payload: PatchSetPayload) =>
+    apiFetchJson<ApiResponse<ExerciseSet>>(`/exercises/${exerciseId}/${kind}/${setId}`, {
+        method: "PATCH",
+        json: payload,
+    });
+
+export const deleteSetRow = async (exerciseId: number, kind: SetKind, setId: number) =>
+    apiFetchJson<ApiResponse<unknown>>(`/exercises/${exerciseId}/${kind}/${setId}`, { method: "DELETE" });

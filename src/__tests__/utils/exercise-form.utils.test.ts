@@ -1,0 +1,109 @@
+import { describe, expect, it } from "vitest";
+import {
+    buildExercisePayload,
+    canSubmitExerciseForm,
+    createEmptyExerciseForm,
+    ExerciseFormState,
+    validateSupersets,
+} from "@/utils/exercise-form.utils";
+
+const form = (patch: Partial<ExerciseFormState> = {}): ExerciseFormState => ({
+    ...createEmptyExerciseForm(),
+    name: "Squat",
+    sets: "4",
+    weight: "100",
+    reps: "8",
+    ...patch,
+});
+
+describe("canSubmitExerciseForm", () => {
+    it("n'active « Créer » que si nom, sets, poids et reps sont remplis", () => {
+        expect(canSubmitExerciseForm(createEmptyExerciseForm())).toBe(false);
+        expect(canSubmitExerciseForm(form({ reps: "" }))).toBe(false);
+        expect(canSubmitExerciseForm(form({ name: "   " }))).toBe(false);
+        expect(canSubmitExerciseForm(form())).toBe(true);
+    });
+});
+
+describe("buildExercisePayload", () => {
+    it("construit le payload minimal (l'API génère sets.count séries)", () => {
+        expect(buildExercisePayload(form({ name: "  Squat  " }))).toEqual({
+            payload: { name: "Squat", sets: { count: 4, weight: 100, reps: 8 } },
+        });
+    });
+
+    it("payload complet : dégressif (count = sets), supersets, réglages activés, prise", () => {
+        const base = createEmptyExerciseForm();
+        const result = buildExercisePayload(
+            form({
+                weight: "62,5",
+                dropEnabled: true,
+                dropWeight: "70",
+                dropReps: "10",
+                supersets: [{ name: " Fentes ", weight: "20", reps: "12" }],
+                gripEnabled: true,
+                grip: " Large ",
+                settings: {
+                    ...base.settings,
+                    "Réglage Banc": { enabled: true, value: 4 },
+                    "Réglage Poulie": { enabled: false, value: 7 },
+                },
+            })
+        );
+
+        expect(result.error).toBeUndefined();
+        expect(result.payload).toEqual({
+            name: "Squat",
+            sets: { count: 4, weight: 62.5, reps: 8 },
+            drop_sets: { count: 4, weight: 70, reps: 10 },
+            supersets: [{ name: "Fentes", weight: 20, reps: 12 }],
+            settings: [
+                { name: "Réglage Banc", type: "int", int_value: 4 },
+                { name: "Réglage Prise", type: "string", string_value: "Large" },
+            ],
+        });
+    });
+
+    it("n'envoie pas drop_sets si le dégressif est désactivé, même avec des valeurs", () => {
+        const { payload } = buildExercisePayload(form({ dropEnabled: false, dropWeight: "50", dropReps: "5" }));
+        expect(payload).not.toHaveProperty("drop_sets");
+        expect(payload).not.toHaveProperty("settings");
+        expect(payload).not.toHaveProperty("supersets");
+    });
+
+    it("respecte les limites de l'API", () => {
+        expect(buildExercisePayload(form({ sets: "0" })).error).toMatch(/entre 1 et 50/);
+        expect(buildExercisePayload(form({ sets: "51" })).error).toMatch(/entre 1 et 50/);
+        expect(buildExercisePayload(form({ sets: "50" })).payload?.sets.count).toBe(50);
+        expect(buildExercisePayload(form({ weight: "10000" })).error).toMatch(/poids invalide/);
+        expect(buildExercisePayload(form({ weight: "9999,99" })).payload?.sets.weight).toBe(9999.99);
+        expect(buildExercisePayload(form({ reps: "1001" })).error).toMatch(/reps invalide/);
+        expect(buildExercisePayload(form({ reps: "0" })).payload?.sets.reps).toBe(0);
+        expect(buildExercisePayload(form({ name: "x".repeat(101) })).error).toMatch(/100 caractères/);
+    });
+
+    it("exige les valeurs du dégressif et de la prise quand ils sont activés", () => {
+        expect(buildExercisePayload(form({ dropEnabled: true })).error).toMatch(/dégressif/);
+        expect(buildExercisePayload(form({ gripEnabled: true, grip: " " })).error).toMatch(/type de prise/);
+    });
+});
+
+describe("validateSupersets", () => {
+    it("exige tous les champs", () => {
+        expect(validateSupersets([{ name: "Fentes", weight: "", reps: "12" }])).toBe(
+            "Veuillez remplir tous les champs pour chaque superset"
+        );
+    });
+
+    it("refuse les noms en double (insensible à la casse) et plus de 5 supersets", () => {
+        expect(
+            validateSupersets([
+                { name: "Fentes", weight: "20", reps: "12" },
+                { name: "fentes ", weight: "10", reps: "10" },
+            ])
+        ).toMatch(/uniques/);
+        const six = Array.from({ length: 6 }, (_, i) => ({ name: `S${i}`, weight: "1", reps: "1" }));
+        expect(validateSupersets(six)).toMatch(/5 supersets maximum/);
+        expect(validateSupersets(six.slice(0, 5))).toBeNull();
+    });
+});

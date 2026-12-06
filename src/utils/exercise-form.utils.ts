@@ -1,0 +1,150 @@
+import { CreateExercisePayload, CreateSettingPayload } from "@/types/exercise.types";
+import { MAX_REPS, MAX_WEIGHT, parseIntStrict, parseWeight } from "@/utils/format.utils";
+
+/** Réglages machine proposés à la création (valeur entière 0–10). */
+export const MACHINE_SETTINGS = [
+    "Réglage Poulie",
+    "Réglage Banc",
+    "Réglage Dossier",
+    "Réglage Thoracique",
+    "Réglage Assise",
+] as const;
+
+export const GRIP_SETTING_NAME = "Réglage Prise";
+export const MAX_SUPERSETS = 5;
+export const MAX_SET_COUNT = 50;
+
+export interface SupersetDraft {
+    name: string;
+    weight: string;
+    reps: string;
+}
+
+export interface MachineSettingDraft {
+    enabled: boolean;
+    value: number;
+}
+
+/** État du formulaire de création d'exercice (valeurs saisies, en texte). */
+export interface ExerciseFormState {
+    name: string;
+    sets: string;
+    weight: string;
+    reps: string;
+    dropEnabled: boolean;
+    dropWeight: string;
+    dropReps: string;
+    supersets: SupersetDraft[];
+    gripEnabled: boolean;
+    grip: string;
+    settings: Record<string, MachineSettingDraft>;
+}
+
+export const createEmptyExerciseForm = (): ExerciseFormState => ({
+    name: "",
+    sets: "",
+    weight: "",
+    reps: "",
+    dropEnabled: false,
+    dropWeight: "",
+    dropReps: "",
+    supersets: [],
+    gripEnabled: false,
+    grip: "",
+    settings: Object.fromEntries(MACHINE_SETTINGS.map((n) => [n, { enabled: false, value: 0 }])),
+});
+
+/** « Créer » est actif dès que nom, séries, poids et reps sont renseignés. */
+export const canSubmitExerciseForm = (form: ExerciseFormState): boolean =>
+    form.name.trim() !== "" && form.sets.trim() !== "" && form.weight.trim() !== "" && form.reps.trim() !== "";
+
+const parseWeightField = (raw: string, label: string): number | string => {
+    const value = parseWeight(raw);
+    if (value === null || value > MAX_WEIGHT) return `${label} : poids invalide (0 à 9999,99 kg)`;
+    return value;
+};
+
+const parseRepsField = (raw: string, label: string): number | string => {
+    const value = parseIntStrict(raw);
+    if (value === null || value > MAX_REPS) return `${label} : nombre de reps invalide (0 à 1000)`;
+    return value;
+};
+
+/** Valide la liste des supersets (≤ 5, champs remplis, noms uniques). `null` si valide. */
+export const validateSupersets = (supersets: SupersetDraft[]): string | null => {
+    if (supersets.length > MAX_SUPERSETS) return `${MAX_SUPERSETS} supersets maximum`;
+    for (const s of supersets) {
+        if (!s.name.trim() || !s.weight.trim() || !s.reps.trim()) {
+            return "Veuillez remplir tous les champs pour chaque superset";
+        }
+        const weight = parseWeight(s.weight);
+        if (weight === null || weight > MAX_WEIGHT) return `${s.name.trim()} : poids invalide (0 à 9999,99 kg)`;
+        const reps = parseIntStrict(s.reps);
+        if (reps === null || reps > MAX_REPS) return `${s.name.trim()} : nombre de reps invalide (0 à 1000)`;
+    }
+    const names = supersets.map((s) => s.name.trim().toLowerCase());
+    if (new Set(names).size !== names.length) return "Les noms de supersets doivent être uniques";
+    return null;
+};
+
+export type BuildExerciseResult = { payload: CreateExercisePayload; error?: undefined } | { payload?: undefined; error: string };
+
+/**
+ * Construit le corps de `POST /workouts/:id/exercises`.
+ * L'API génère elle-même `sets.count` séries (et autant de drop sets / lignes de superset).
+ */
+export const buildExercisePayload = (form: ExerciseFormState): BuildExerciseResult => {
+    const name = form.name.trim();
+    if (!name) return { error: "Veuillez entrer un nom d'exercice" };
+    if (name.length > 100) return { error: "Le nom de l'exercice doit faire 100 caractères maximum" };
+
+    const count = parseIntStrict(form.sets);
+    if (count === null || count < 1 || count > MAX_SET_COUNT) {
+        return { error: `Le nombre de sets doit être compris entre 1 et ${MAX_SET_COUNT}` };
+    }
+
+    const weight = parseWeightField(form.weight, "Exercice");
+    if (typeof weight === "string") return { error: weight };
+    const reps = parseRepsField(form.reps, "Exercice");
+    if (typeof reps === "string") return { error: reps };
+
+    const payload: CreateExercisePayload = { name, sets: { count, weight, reps } };
+
+    if (form.dropEnabled) {
+        if (!form.dropWeight.trim() || !form.dropReps.trim()) {
+            return { error: "Veuillez renseigner le poids et les reps du dégressif" };
+        }
+        const dropWeight = parseWeightField(form.dropWeight, "Dégressif");
+        if (typeof dropWeight === "string") return { error: dropWeight };
+        const dropReps = parseRepsField(form.dropReps, "Dégressif");
+        if (typeof dropReps === "string") return { error: dropReps };
+        payload.drop_sets = { count, weight: dropWeight, reps: dropReps };
+    }
+
+    if (form.supersets.length > 0) {
+        const supersetError = validateSupersets(form.supersets);
+        if (supersetError) return { error: supersetError };
+        payload.supersets = form.supersets.map((s) => ({
+            name: s.name.trim(),
+            weight: parseWeight(s.weight)!,
+            reps: parseIntStrict(s.reps)!,
+        }));
+    }
+
+    const settings: CreateSettingPayload[] = MACHINE_SETTINGS.filter((n) => form.settings[n]?.enabled).map((n) => ({
+        name: n,
+        type: "int",
+        int_value: form.settings[n].value,
+    }));
+
+    if (form.gripEnabled) {
+        const grip = form.grip.trim();
+        if (!grip) return { error: "Veuillez renseigner le type de prise" };
+        if (grip.length > 255) return { error: "Le type de prise doit faire 255 caractères maximum" };
+        settings.push({ name: GRIP_SETTING_NAME, type: "string", string_value: grip });
+    }
+
+    if (settings.length > 0) payload.settings = settings;
+
+    return { payload };
+};
