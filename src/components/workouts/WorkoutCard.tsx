@@ -16,9 +16,7 @@ export default function WorkoutCard({ workout }: { workout: WorkoutSummary }) {
                 <span className="workout-card__name">{workout.name}</span>
                 <span className="workout-card__meta">{meta}</span>
             </span>
-            <span className="workout-card__chevron" aria-hidden="true">
-                <ChevronRight size={22} strokeWidth={2.5} />
-            </span>
+            <ChevronRight className="workout-card__chevron" size={28} strokeWidth={2.5} aria-hidden="true" />
         </Link>
     );
 }

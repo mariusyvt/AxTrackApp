@@ -135,6 +135,7 @@ Le bouton « Créer l'exercice » reste collé en bas et ne s'active que lorsque
 ## Navigation
 
 - Barre d'onglets **flottante en pilule**, avec trois onglets : Accueil `/`, Séances `/workouts`, Profil `/profile`.
+- À droite de la pilule, un **bouton rond vert « + »** (comme dans Fylt) ouvre la création de séance (`/workouts/new`).
 - Chaque onglet a une icône de 20px et un libellé de 11px.
 - L'onglet actif est sur fond vert teinté, avec le texte en vert.
 - La barre est masquée sur les écrans plein écran : création et édition de séance, création et détail d'exercice, fin de séance.

@@ -7,9 +7,18 @@
   bottom: calc(#{$nav-offset} + #{$safe-bottom});
   transform: translateX(-50%);
   z-index: $z-nav;
-  width: min(calc(100% - #{$page-padding * 2}), 340px);
+  width: min(calc(100% - #{$page-padding * 2}), 400px);
 
   &__inner {
+    display: flex;
+    align-items: center;
+    gap: $spacing-3;
+  }
+
+  // Pilule des onglets.
+  &__main {
+    flex: 1;
+    min-width: 0;
     height: $nav-height;
     padding: 6px;
     display: flex;
@@ -46,5 +55,32 @@
     font-size: $text-2xs;
     font-weight: $weight-semibold;
     letter-spacing: 0.01em;
+  }
+}
+
+// Bouton rond « + » à droite de la pilule (style Fylt) : nouvelle séance.
+.bottom-nav__add-btn {
+  flex-shrink: 0;
+  width: $nav-height;
+  height: $nav-height;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: $primary;
+  color: $background;
+  box-shadow: 0 8px 24px rgba(24, 255, 19, 0.25);
+  transition: transform 150ms ease, box-shadow $transition;
+
+  svg {
+    transition: transform 200ms ease;
+  }
+
+  &:active {
+    transform: scale(0.94);
+    box-shadow: 0 4px 12px rgba(24, 255, 19, 0.2);
+  }
+
+  &:active svg {
+    transform: rotate(90deg);
   }
 }
