@@ -8,7 +8,7 @@ interface PageHeaderProps {
     title: string;
     eyebrow?: ReactNode;
     subtitle?: ReactNode;
-    /** Affiche le bouton retour ; route de repli si l'historique est vide. */
+    /** Affiche le bouton retour vers la page parente (retour hiérarchique, pas l'historique). */
     backHref?: string;
     /** Formulaires : « fermer » (croix) et retour direct vers `backHref` (annulation). */
     dismiss?: boolean;
@@ -24,8 +24,9 @@ export default function PageHeader({ title, eyebrow, subtitle, backHref, dismiss
 
     const goBack = () => {
         if (!backHref) return;
-        if (!dismiss && typeof window !== "undefined" && window.history.length > 1) router.back();
-        else router.replace(backHref);
+        // Pas de router.back() : l'historique peut ramener sur la page fille (exercice ↔ séance en boucle).
+        if (dismiss) router.replace(backHref);
+        else router.push(backHref);
     };
 
     return (
