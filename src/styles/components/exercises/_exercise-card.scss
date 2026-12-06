@@ -35,7 +35,6 @@
     height: 100%;
     padding: 4px 12px 0 45px;
     font-size: $font-row;
-    letter-spacing: 1px;
     color: $text;
   }
 
@@ -74,13 +73,11 @@
   &__label {
     font-size: $font-label;
     color: $placeholder;
-    letter-spacing: 1px;
   }
 
   &__input {
     width: 72px;
     height: 40px;
-    padding-top: 4px;
     text-align: center;
     font-size: $font-row;
     color: $secondary;
@@ -118,7 +115,6 @@
   &__label {
     flex: 1;
     font-size: $font-row;
-    letter-spacing: 1px;
   }
 
   &__count {
@@ -127,16 +123,14 @@
     border-radius: 14px;
     background: $secondary;
     color: $background;
-    font-size: 20px;
+    font-size: 14px;
     font-weight: $weight-bold;
     display: grid;
     place-items: center;
-    padding-top: 3px;
     margin-right: 6px;
   }
 
   &__chevron {
     color: $text;
-    margin-top: -4px;
   }
 }

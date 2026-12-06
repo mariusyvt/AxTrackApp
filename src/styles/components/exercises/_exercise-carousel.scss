@@ -38,7 +38,7 @@
   }
 
   &__title {
-    font-size: 50px;
+    font-size: 24px;
     font-weight: $weight-bold;
     opacity: 0.9;
     text-align: center;
@@ -56,12 +56,12 @@
   &__meta,
   &__column {
     dt {
-      font-size: 20px;
+      font-size: 14px;
       font-weight: $weight-bold;
     }
 
     dd {
-      font-size: 20px;
+      font-size: 14px;
       font-weight: $weight-medium;
       font-variant-numeric: tabular-nums;
     }
@@ -73,7 +73,7 @@
 
   &__empty {
     text-align: center;
-    font-size: 30px;
+    font-size: 18px;
     font-weight: $weight-bold;
     opacity: 0.8;
   }

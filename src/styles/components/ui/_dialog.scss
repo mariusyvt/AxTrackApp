@@ -26,14 +26,12 @@
   &__title {
     font-size: $font-header-title;
     font-weight: $weight-semibold;
-    letter-spacing: 1px;
     color: $primary;
     text-align: center;
   }
 
   &__message {
-    font-size: 20px;
-    letter-spacing: 0.5px;
+    font-size: 14px;
     line-height: 1.25;
     color: $text;
     text-align: center;
@@ -45,8 +43,7 @@
     border-radius: $radius-input;
     border: 2px solid transparent;
     background: $background;
-    font-size: 24px;
-    letter-spacing: 1px;
+    font-size: 15px;
 
     &:focus {
       border-color: $secondary;
@@ -64,10 +61,8 @@
     min-height: 48px;
     border-radius: $radius-input;
     font-size: $font-label;
-    letter-spacing: 1px;
     color: $text;
     background: $background;
-    padding-top: 4px;
 
     &--primary {
       background: $secondary;

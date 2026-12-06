@@ -6,8 +6,7 @@
   }
 
   &__name {
-    font-size: 28px;
-    letter-spacing: 1px;
+    font-size: 16px;
     margin: 0 10px 40px;
   }
 }
@@ -56,14 +55,12 @@
   }
 
   &__label {
-    font-size: 16px;
+    font-size: 12px;
     color: $placeholder;
-    letter-spacing: 1px;
   }
 
   &__value {
-    font-size: 26px;
-    letter-spacing: 1px;
+    font-size: 16px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -78,9 +75,7 @@
     flex: 1;
     min-width: 0;
     height: 50px;
-    padding-top: 4px;
     font-size: $font-input;
-    letter-spacing: 1px;
   }
 
   &--editing {
@@ -98,7 +93,7 @@
 
 .contact-page__button {
   margin-top: 10px;
-  font-size: 24px;
+  font-size: 15px;
   overflow-wrap: anywhere;
 }
 

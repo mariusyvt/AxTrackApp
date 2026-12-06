@@ -36,7 +36,6 @@
   border-radius: $radius-chip;
   padding: 6px 15px 2px;
   font-size: $font-input;
-  letter-spacing: 1px;
   color: $placeholder;
   white-space: nowrap;
   transition: background $transition, border-color $transition, color $transition;
@@ -67,7 +66,6 @@
     font-size: $font-input;
     color: $placeholder;
     scroll-snap-align: center;
-    padding-top: 4px;
     transition: background $transition, color $transition;
 
     &--selected {

@@ -1,18 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
+import { Inter } from "next/font/google";
 import "@/styles/main.scss";
 import AppShell from "./AppShell";
 
-const mango = localFont({
-    src: [
-        { path: "../fonts/MangoGrotesque-Medium.ttf", weight: "500", style: "normal" },
-        { path: "../fonts/MangoGrotesque-SemiBold.ttf", weight: "600", style: "normal" },
-        { path: "../fonts/MangoGrotesque-Bold.ttf", weight: "700", style: "normal" },
-        { path: "../fonts/MangoGrotesque-Black.ttf", weight: "900", style: "normal" },
-    ],
-    variable: "--font-mango",
+const inter = Inter({
+    subsets: ["latin"],
+    weight: ["400", "500", "600", "700", "800", "900"],
+    variable: "--font-inter",
     display: "swap",
-    fallback: ["Arial Narrow", "sans-serif"],
 });
 
 export const metadata: Metadata = {
@@ -46,7 +41,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="fr" className={mango.variable}>
+        <html lang="fr" className={inter.variable}>
             <body>
                 <AppShell>{children}</AppShell>
             </body>

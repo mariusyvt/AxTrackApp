@@ -40,7 +40,6 @@
     │   ├── AuthContext.tsx           utilisateur courant, login, logout, setUser
     │   ├── WorkoutSessionContext.tsx séance en cours et chrono (localStorage)
     │   └── FeedbackContext.tsx       confirm(), alert(), prompt(), toast()
-    ├── fonts/                        MangoGrotesque Medium/SemiBold/Bold/Black
     ├── hooks/                        useAuth, useFeedback, useWorkoutSession, useWorkouts,
     │                                 useWorkout, useExercise, useCategories, useCheckedSets
     ├── middleware.ts                 passif (voir AUTH.md)

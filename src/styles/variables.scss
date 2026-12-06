@@ -12,24 +12,24 @@ $selection: #FF6B4A;
 $backdrop: rgba(0, 0, 0, 0.5);
 
 // ─── Typographie ─────────────────────────────────────────────────────────
-// MangoGrotesque est très condensée : les tailles RN (px) sont conservées.
-$font-family: var(--font-mango), "Arial Narrow", sans-serif;
+// Inter (comme Fylt), chargée via next/font/google.
+$font-family: var(--font-inter), "Inter", system-ui, sans-serif;
 $weight-medium: 500;
 $weight-semibold: 600;
 $weight-bold: 700;
 $weight-black: 900;
 
-$font-page-title: 45px;
-$font-form-title: 34px;
-$font-header-title: 30px;
-$font-input: 28px;
-$font-row: 30px;
-$font-button: 32px;
-$font-label: 24px;
-$font-link: 22px;
-$font-small: 18px;
+$font-page-title: 30px;
+$font-form-title: 26px;
+$font-header-title: 18px;
+$font-input: 18px; // ≥ 16px : pas de zoom iOS au focus
+$font-row: 17px;
+$font-button: 18px;
+$font-label: 15px;
+$font-link: 15px;
+$font-small: 13px;
 
-$letter-spacing: 2px;
+$letter-spacing: -0.3px;
 
 // ─── Dimensions ──────────────────────────────────────────────────────────
 $content-width: 448px;

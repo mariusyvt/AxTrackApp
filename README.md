@@ -25,7 +25,7 @@ Ce dépôt contient le front, une **Progressive Web App Next.js** installable su
 |---|---|
 | Framework | Next.js 16 (App Router, `output: "standalone"`), React 19 |
 | Langage | TypeScript strict (alias `@/*` → `src/*`) |
-| Styles | Sass global (BEM), police MangoGrotesque via `next/font/local` |
+| Styles | Sass global (BEM), police Inter (comme Fylt) via `next/font/google` |
 | Icônes | lucide-react, plus des SVG maison dans `src/components/icons/` |
 | Données | `fetch` natif (`apiFetch` / `apiFetchJson`), cookies `credentials: "include"` |
 | Tests | Vitest, Testing Library, jsdom |
@@ -39,7 +39,6 @@ src/
 ├── app/          routes App Router : (auth), (pages), offline, layout, AppShell
 ├── components/   composants UI génériques (ui/) et métier (workouts/, exercises/…)
 ├── context/      AuthContext, WorkoutSessionContext (chrono), FeedbackContext
-├── fonts/        MangoGrotesque (.ttf)
 ├── hooks/        useAuth, useWorkouts, useExercise…
 ├── styles/       main.scss, variables, components/, pages/, shared/
 ├── types/        types de l'API (snake_case)

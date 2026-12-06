@@ -14,7 +14,6 @@
     color: $text;
     font-size: $font-small;
     font-weight: $weight-bold;
-    letter-spacing: 1px;
     border-radius: $radius-input;
   }
 
@@ -50,9 +49,8 @@
   }
 
   &__label {
-    font-size: 16px;
+    font-size: 12px;
     color: $placeholder;
-    letter-spacing: 0.5px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

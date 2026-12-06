@@ -19,7 +19,6 @@
     margin-top: 40px;
     text-align: center;
     font-size: $font-link;
-    letter-spacing: 1px;
     color: $text;
 
     a {
@@ -53,16 +52,14 @@
 
   &__link {
     align-self: flex-end;
-    font-size: 20px;
-    letter-spacing: 1px;
+    font-size: 14px;
     color: $placeholder;
     padding: 4px 0;
   }
 
   &__resend {
     align-self: flex-start;
-    font-size: 20px;
-    letter-spacing: 1px;
+    font-size: 14px;
     color: $secondary;
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -75,7 +72,6 @@
   &__hint {
     font-size: $font-small;
     color: $placeholder;
-    letter-spacing: 1px;
   }
 
   &__submit {

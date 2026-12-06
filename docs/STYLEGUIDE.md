@@ -1,6 +1,6 @@
 # Guide de style
 
-AxTrack garde son identité d'origine : un **thème sombre unique**, la police condensée **MangoGrotesque**, un vert néon pour les accents et un orange pour les actions et les cartes.
+AxTrack garde son identité d'origine : un **thème sombre unique**, la police **Inter** (partagée avec Fylt), un vert néon pour les accents et un orange pour les actions et les cartes.
 
 ## Palette (`src/styles/variables.scss`)
 
@@ -20,20 +20,22 @@ AxTrack garde son identité d'origine : un **thème sombre unique**, la police c
 
 ## Typographie
 
-MangoGrotesque est chargée par `next/font/local` depuis `src/fonts/` et exposée dans la variable CSS `--font-mango`. Graisses disponibles : Medium 500, SemiBold 600, Bold 700, Black 900.
+La police est **Inter**, la même que dans Fylt. Elle est chargée par `next/font/google` dans `src/app/layout.tsx` (sous-ensemble latin, graisses 400 à 900), puis exposée dans la variable CSS `--font-inter`. Les fichiers sont auto-hébergés au build, donc aucune requête ne part vers Google à l'exécution.
 
-La police étant très condensée, les tailles en px de l'app RN sont **conservées** :
+Échelle (`variables.scss`) :
 
 | Élément | Taille / graisse |
 |---|---|
-| Titre de page (« Accueil », « Séance », « Profil ») | 45px SemiBold, vert, `letter-spacing: 2px` |
-| Titre de formulaire (signin/signup) | 34px |
-| Titre d'en-tête de pile | 30px |
-| Nom de carte séance | 64px Black, `#1A1A1A` sur orange |
-| Nom de carte exercice | 32px Bold, en majuscules |
-| Inputs | 28–30px Medium (toujours au moins 16px) |
-| Boutons principaux | 32px |
-| Libellés / liens / petits textes | 24 / 22 / 18px |
+| Titre de page (« Accueil », « Séance », « Profil ») | 30px SemiBold, vert (`$font-page-title`) |
+| Titre de formulaire (signin/signup) | 26px (`$font-form-title`) |
+| Titre d'en-tête de pile | 18px (`$font-header-title`) |
+| Nom de carte séance | 28px Black, `#1A1A1A` sur orange |
+| Lignes (profil, exercices, réglages) | 17px (`$font-row`) |
+| Inputs | 18px Medium (`$font-input`, toujours au moins 16px) |
+| Boutons principaux | 18px (`$font-button`) |
+| Libellés / liens / petits textes | 15 / 15 / 13px |
+
+`$letter-spacing` vaut `-0.3px` pour les titres et les boutons ; le texte courant n'a pas d'espacement ajouté.
 
 ## Dimensions
 

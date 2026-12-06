@@ -15,9 +15,8 @@
   }
 
   &__text {
-    font-size: 40px;
+    font-size: 22px;
     color: $placeholder;
-    letter-spacing: 1px;
     line-height: 1.05;
   }
 }
@@ -32,7 +31,6 @@
 
   &__text {
     font-size: $font-link;
-    letter-spacing: 1px;
     color: $danger;
   }
 

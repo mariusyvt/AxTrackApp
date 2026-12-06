@@ -31,7 +31,7 @@
   &--primary-green {
     background: $primary;
     color: $background;
-    font-size: 24px;
+    font-size: 15px;
   }
 
   &--outline {
@@ -65,7 +65,6 @@
 
 .header-link {
   font-size: $font-label;
-  letter-spacing: 1px;
   color: $secondary;
   padding: 8px 4px;
 
