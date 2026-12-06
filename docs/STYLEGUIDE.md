@@ -96,7 +96,7 @@ toast("Séance créée");
 Composants métier :
 
 - `workouts/` : `WorkoutCard`, `WorkoutForm`, `DayPicker`, `SessionCard`, `ExerciseItem` ;
-- `exercises/` : `ExerciseForm`, `SupersetSheet`, `SetRow`, `SettingTiles` ;
+- `exercises/` : `ExerciseForm`, `SupersetSheet`, `ExerciseCarousel`, `SetRow` ;
 - `home/WeekDays`, `auth/AuthHeader` ;
 - icônes custom dans `icons/` (`HandIcon`, `DumbellCrossIcon`).
 
@@ -113,7 +113,7 @@ Le bouton « Créer l'exercice » reste collé en bas et ne s'active que lorsque
 
 ## Détail d'exercice
 
-- Les réglages actifs s'affichent en tuiles.
+- En-tête **orange** pleine largeur, façon app d'origine : un carrousel à 2 pages (balayage ou points). Page 1 : nom, dernière modification et durée de la séance en cours. Page 2 : les réglages machine en cases.
 - Les séries forment un tableau Série / Poids / Reps / Fait. Les drop sets et supersets apparaissent en sous-lignes, avec leur icône et leur nom.
 - La série active est marquée d'un liseré vert et d'un numéro vert plein. Les séries cochées passent en pointillés et ne sont plus modifiables.
 
