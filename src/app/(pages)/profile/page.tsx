@@ -6,7 +6,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { useFeedback } from "@/hooks/useFeedback";
 import { CGU_URL } from "@/utils/constants";
 import PageHeader from "@/components/ui/PageHeader";
-import Section from "@/components/ui/Section";
 import MenuItem from "@/components/ui/MenuItem";
 
 export default function ProfilePage() {
@@ -43,19 +42,15 @@ export default function ProfilePage() {
                 </div>
             )}
 
-            <Section title="Compte">
-                <div className="menu-group">
-                    <MenuItem label="Données personnelles" description="Nom, prénom, date de naissance" icon={UserRound} href="/profile/informations" />
-                    <MenuItem label="Modifier votre mot de passe" description="Sécurité du compte" icon={Lock} href="/profile/password" />
-                </div>
-            </Section>
+            <div className="menu-group">
+                    <MenuItem label="Données personnelles" icon={UserRound} href="/profile/informations" />
+                    <MenuItem label="Modifier votre mot de passe" icon={Lock} href="/profile/password" />
+            </div>
 
-            <Section title="Aide">
-                <div className="menu-group">
+            <div className="menu-group">
                     <MenuItem label="CGU, Politique de Confidentialité" icon={MessageSquareMore} href={CGU_URL} external />
                     <MenuItem label="Nous contacter" icon={Mail} href="/profile/contact" />
-                </div>
-            </Section>
+            </div>
 
             <div className="stack">
                 <MenuItem label="Se déconnecter" icon={LogOut} onClick={handleLogout} danger />

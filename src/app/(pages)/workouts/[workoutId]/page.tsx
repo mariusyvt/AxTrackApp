@@ -10,7 +10,6 @@ import { useWorkoutSession } from "@/hooks/useWorkoutSession";
 import { useFeedback } from "@/hooks/useFeedback";
 import { invalidateWorkoutsCache } from "@/hooks/useWorkouts";
 import { clearAllCheckedSets } from "@/utils/storage.utils";
-import { dayToLabel } from "@/utils/days.utils";
 import { hapticTap } from "@/utils/haptics.utils";
 import PageHeader from "@/components/ui/PageHeader";
 import Section from "@/components/ui/Section";
@@ -98,14 +97,11 @@ export default function WorkoutDetailPage() {
 
     const count = workout.exercises.length;
     const done = workout.exercises.filter((e) => e.completed).length;
-    const day = dayToLabel(workout.day_of_week);
 
     return (
         <main className="page-shell workout-detail">
             <PageHeader
                 title={workout.name}
-                eyebrow={workout.category?.name}
-                subtitle={day ? `Chaque ${day.toLowerCase()}` : undefined}
                 backHref="/workouts"
                 actions={
                     <button type="button" className="circle-btn" aria-label="Options de la séance" onClick={() => setMenuOpen(true)}>
@@ -116,9 +112,9 @@ export default function WorkoutDetailPage() {
 
             <SessionCard running={running} onStart={handleStart} onFinish={handleFinish} disabled={count === 0 && !running} />
 
-            <Section title="Exercices" aside={count > 0 ? (running ? `${done}/${count} terminés` : `${count}`) : undefined}>
+            <Section title="Exercices" aside={running && count > 0 ? `${done}/${count}` : undefined}>
                 {count === 0 ? (
-                    <EmptyState title="Aucun exercice" message="Aucun exercice enregistré pour le moment." />
+                    <EmptyState message="Aucun exercice enregistré pour le moment." />
                 ) : (
                     <ul className="list">
                         {workout.exercises.map((exercise, i) => (

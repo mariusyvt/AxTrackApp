@@ -8,10 +8,8 @@ import { invalidateWorkoutsCache } from "@/hooks/useWorkouts";
 import { useCategories } from "@/hooks/useCategories";
 import { useFeedback } from "@/hooks/useFeedback";
 import { DayOfWeek, Workout } from "@/types/workout.types";
-import { dayToLabel } from "@/utils/days.utils";
 import PageHeader from "@/components/ui/PageHeader";
 import Section from "@/components/ui/Section";
-import Field from "@/components/ui/Field";
 import Chip from "@/components/ui/Chip";
 import StickyFooter from "@/components/ui/StickyFooter";
 import Loader from "@/components/Loader";
@@ -68,26 +66,20 @@ export default function WorkoutForm({ workout }: WorkoutFormProps) {
 
     return (
         <main className="page-shell page-shell--form">
-            <PageHeader
-                title={isEditing ? "Modifier la séance" : "Nouvelle séance"}
-                subtitle={isEditing ? workout?.name : "Donne-lui un nom, une catégorie et un jour."}
-                backHref={backHref}
-                dismiss
-            />
+            <PageHeader title={isEditing ? "Modifier la séance" : "Nouvelle séance"} backHref={backHref} dismiss />
             <form className="workout-form" onSubmit={handleSubmit} noValidate>
-                <Section title="Séance">
+                <Section title="Nom">
                     <div className="card card--padded">
-                        <Field label="Nom de la séance" htmlFor="workout-name">
-                            <input
-                                id="workout-name"
-                                className="text-input"
-                                placeholder="Ex. Push, Jambes…"
-                                value={name}
-                                maxLength={100}
-                                autoComplete="off"
-                                onChange={(e) => setName(e.target.value)}
-                            />
-                        </Field>
+                        <input
+                            id="workout-name"
+                            aria-label="Nom de la séance"
+                            className="text-input"
+                            placeholder="Push, Jambes…"
+                            value={name}
+                            maxLength={100}
+                            autoComplete="off"
+                            onChange={(e) => setName(e.target.value)}
+                        />
                     </div>
                 </Section>
 
@@ -101,13 +93,13 @@ export default function WorkoutForm({ workout }: WorkoutFormProps) {
                     </div>
                 </Section>
 
-                <Section title="Jour" hint={day ? `Chaque ${dayToLabel(day).toLowerCase()}` : "Le jour où tu fais cette séance."}>
+                <Section title="Jour">
                     <DayPicker value={day} onChange={setDay} />
                 </Section>
 
                 <StickyFooter>
                     <button type="submit" className="btn btn--primary" disabled={!name.trim() || submitting}>
-                        {submitting ? "Enregistrement…" : isEditing ? "Enregistrer les modifications" : "Créer la séance"}
+                        {submitting ? "Enregistrement…" : isEditing ? "Modifier" : "Créer"}
                     </button>
                 </StickyFooter>
             </form>

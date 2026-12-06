@@ -49,7 +49,7 @@ function ResetPasswordForm() {
 
     return (
         <div className="auth-page__container">
-            <AuthHeader title="Nouveau mot de passe" subtitle="Choisis un nouveau mot de passe pour ton compte." />
+            <AuthHeader title="Nouveau mot de passe" />
 
             {done ? (
                 <>

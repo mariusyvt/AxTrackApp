@@ -117,14 +117,9 @@ Composants métier :
 
 ## Création d'exercice
 
-Le formulaire est découpé en sections pour qu'on comprenne ce qu'on règle :
+Sections : **Nom**, **Séries** (Séries / Poids / Reps), **Techniques** (Dégressif, Supersets) et **Réglages** (une carte par réglage, chacune avec son icône : Prise, Poulie, Banc, Dossier, Thoracique, Assise). Activer une carte la déplie et affiche son cran ou son champ texte. Le bouton « Créer l'exercice » reste collé en bas.
 
-1. **Exercice** : le nom.
-2. **Séries** : trois cases Séries / Poids / Reps, avec un récapitulatif (« 4 séries de 8 reps à 100 kg »).
-3. **Techniques** : carte **Dégressif** (poids et reps du drop set) et carte **Supersets** (liste éditable, ajout dans un bottom sheet, 5 au maximum).
-4. **Réglages machine** : une carte par réglage, chacune avec son icône et sa description (Prise, Poulie, Banc, Dossier, Thoracique, Assise). Activer une carte la déplie et affiche son cran (stepper) ou son champ texte.
-
-Le bouton « Créer l'exercice » reste collé en bas et ne s'active que lorsque le nom, les séries, le poids et les reps sont remplis.
+**Sobriété du texte** : pas de sous-titres explicatifs, de phrases d'aide ou de descriptions sous les libellés. Un titre et des libellés courts suffisent.
 
 ## Détail d'exercice
 

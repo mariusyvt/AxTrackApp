@@ -18,7 +18,6 @@ export default function WorkoutsPage() {
             <PageHeader
                 root
                 title="Séances"
-                subtitle={!loading && !error ? (count > 0 ? `${count} séance${count > 1 ? "s" : ""}` : undefined) : undefined}
             />
 
             {loading ? (
@@ -27,7 +26,6 @@ export default function WorkoutsPage() {
                 <ErrorState message={error} onRetry={refresh} />
             ) : count === 0 ? (
                 <EmptyState
-                    title="Aucune séance"
                     message="Aucune séance enregistrée pour le moment."
                     action={
                         <Link href="/workouts/new" className="btn btn--primary btn--auto">

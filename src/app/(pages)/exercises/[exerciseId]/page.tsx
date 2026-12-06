@@ -311,7 +311,6 @@ export default function ExerciseDetailPage() {
                             ))}
                         </ul>
                     </div>
-                    <p className="hint">Glisse une série vers la gauche (ou touche son numéro) pour la supprimer.</p>
                     <AddButton label="Ajouter une série" onClick={handleAddSet} disabled={busy} />
                 </Section>
             </div>

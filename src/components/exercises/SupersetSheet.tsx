@@ -10,16 +10,14 @@ import { sanitizeIntInput, sanitizeWeightInput } from "@/utils/format.utils";
 interface SupersetSheetProps {
     /** Superset édité, ou `null` pour en ajouter un. */
     initial: SupersetDraft | null;
-    setCount: string;
     onSave: (draft: SupersetDraft) => void;
     onClose: () => void;
 }
 
 /** Ajout / édition d'un superset dans un bottom sheet. */
-export default function SupersetSheet({ initial, setCount, onSave, onClose }: SupersetSheetProps) {
+export default function SupersetSheet({ initial, onSave, onClose }: SupersetSheetProps) {
     const [draft, setDraft] = useState<SupersetDraft>(initial ?? { name: "", weight: "", reps: "" });
     const canSave = draft.name.trim() !== "" && draft.weight.trim() !== "" && draft.reps.trim() !== "";
-    const count = Number(setCount) || 0;
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
@@ -31,14 +29,9 @@ export default function SupersetSheet({ initial, setCount, onSave, onClose }: Su
             open
             onClose={onClose}
             title={initial ? "Modifier le superset" : "Ajouter un superset"}
-            subtitle={
-                count > 0
-                    ? `Enchaîné après chaque série : ${count} série${count > 1 ? "s" : ""} créée${count > 1 ? "s" : ""}.`
-                    : "Enchaîné après chaque série de l'exercice."
-            }
         >
             <form className="form-stack" onSubmit={handleSubmit} noValidate>
-                <Field label="Nom de l'exercice" htmlFor="superset-name">
+                <Field label="Nom" htmlFor="superset-name">
                     <input
                         id="superset-name"
                         className="text-input"

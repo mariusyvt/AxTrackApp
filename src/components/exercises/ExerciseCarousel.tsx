@@ -49,7 +49,6 @@ export default function ExerciseCarousel({ name, updatedAt, settings, toolbar, s
 
             <div className="exercise-carousel__track no-scrollbar" ref={trackRef} onScroll={onScroll}>
                 <div className="exercise-carousel__page" aria-hidden={page !== 0} aria-label={PAGES[0]}>
-                    <p className="exercise-carousel__eyebrow">Exercice</p>
                     <h1 className="exercise-carousel__title">{name}</h1>
                     <dl className="exercise-carousel__meta">
                         <div className="exercise-carousel__stat">
@@ -66,9 +65,8 @@ export default function ExerciseCarousel({ name, updatedAt, settings, toolbar, s
                 </div>
 
                 <div className="exercise-carousel__page" aria-hidden={page !== 1} aria-label={PAGES[1]}>
-                    <p className="exercise-carousel__eyebrow">Réglages machine</p>
                     {visibleSettings.length === 0 ? (
-                        <p className="exercise-carousel__empty">Aucun réglage pour cet exercice</p>
+                        <p className="exercise-carousel__empty">Aucun réglage</p>
                     ) : (
                         <dl className="exercise-carousel__settings">
                             {visibleSettings.map((s) => (

@@ -67,7 +67,7 @@ function SignInForm() {
 
     return (
         <div className="auth-page__container">
-            <AuthHeader title="Se connecter" subtitle="Content de te revoir ! Connecte-toi pour reprendre ton entraînement." />
+            <AuthHeader title="Se connecter" />
 
             {verified && (
                 <p className="banner banner--success" role="status">

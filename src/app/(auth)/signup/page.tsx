@@ -71,7 +71,7 @@ export default function SignUpPage() {
 
     return (
         <div className="auth-page__container">
-            <AuthHeader title="S'inscrire" subtitle="Crée ton compte pour suivre tes séances." />
+            <AuthHeader title="S'inscrire" />
 
             <form className="auth-form" onSubmit={handleSubmit} noValidate>
                 <div className="form-row">

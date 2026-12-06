@@ -7,14 +7,4 @@
     align-items: flex-start;
     gap: $spacing-1;
   }
-
-  &__rest-title {
-    font-size: $text-md;
-    font-weight: $weight-semibold;
-    color: $text-strong;
-  }
-
-  .text-link {
-    margin-top: $spacing-2;
-  }
 }

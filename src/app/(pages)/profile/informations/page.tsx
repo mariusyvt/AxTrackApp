@@ -91,7 +91,7 @@ function InformationsForm({ user }: { user: User }) {
 
             <Section title="Connexion">
                 <div className="card card--padded">
-                    <Field label="Email" htmlFor="email" hint="L'adresse email ne peut pas être modifiée.">
+                    <Field label="Email" htmlFor="email">
                         <input id="email" className="text-input" value={user.email} disabled readOnly />
                     </Field>
                 </div>
@@ -112,7 +112,7 @@ export default function InformationsPage() {
 
     return (
         <main className="page-shell page-shell--form">
-            <PageHeader title="Données personnelles" eyebrow="Profil" backHref="/profile" />
+            <PageHeader title="Données personnelles" backHref="/profile" />
             <InformationsForm user={user} />
         </main>
     );

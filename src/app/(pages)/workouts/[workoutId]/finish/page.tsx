@@ -26,7 +26,6 @@ const MAX_DURATION = 86_400;
 const DIFFICULTY_OPTIONS = DIFFICULTIES.map((d) => ({
     value: d.label,
     label: d.label,
-    hint: { Facile: "Tranquille", Moyen: "Soutenu", Difficile: "À fond" }[d.label],
 }));
 
 export default function FinishWorkoutPage() {
@@ -92,24 +91,22 @@ export default function FinishWorkoutPage() {
 
     return (
         <main className="page-shell page-shell--form finish-page">
-            <PageHeader title="Récapitulatif de l'entraînement" eyebrow={workout.name} backHref={`/workouts/${workoutId}`} />
+            <PageHeader title="Récapitulatif de l'entraînement" backHref={`/workouts/${workoutId}`} />
 
-            <Section title="Résumé">
-                <div className="stat-grid">
-                    <StatCard icon={Timer} label="Durée" value={formatDuration(duration)} />
-                    <StatCard icon={Dumbbell} tone="orange" label="Charge soulevée" value={formatWeight(totals.totalWeight)} unit="kg" />
-                    <StatCard icon={Repeat} tone="orange" label="Volume" value={String(totals.volume)} unit="reps" />
-                    <StatCard icon={CalendarDays} label="Date" value={formatDate()} />
-                </div>
-            </Section>
+            <div className="stat-grid">
+                <StatCard icon={Timer} label="Durée" value={formatDuration(duration)} />
+                <StatCard icon={Dumbbell} tone="orange" label="Charge soulevée" value={formatWeight(totals.totalWeight)} unit="kg" />
+                <StatCard icon={Repeat} tone="orange" label="Volume" value={String(totals.volume)} unit="reps" />
+                <StatCard icon={CalendarDays} label="Date" value={formatDate()} />
+            </div>
 
-            <Section title="Difficulté" hint="Comment as-tu trouvé cette séance ?">
+            <Section title="Difficulté">
                 <Segmented label="Difficulté" options={DIFFICULTY_OPTIONS} value={difficulty} onChange={setDifficulty} />
             </Section>
 
             <StickyFooter>
                 <button type="button" className="btn btn--primary" onClick={handleValidate} disabled={submitting}>
-                    {submitting ? "Enregistrement…" : "Valider la séance"}
+                    {submitting ? "Enregistrement…" : "Valider"}
                 </button>
             </StickyFooter>
         </main>

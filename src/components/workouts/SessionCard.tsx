@@ -1,6 +1,6 @@
 "use client";
 
-import { Play, Square, Timer } from "lucide-react";
+import { Play, Square } from "lucide-react";
 import { useElapsed } from "@/hooks/useWorkoutSession";
 import { formatDuration } from "@/utils/format.utils";
 
@@ -17,10 +17,6 @@ export default function SessionCard({ running, onStart, onFinish, disabled }: Se
     return (
         <div className={`session-card ${running ? "session-card--running" : ""}`}>
             <div className="session-card__info">
-                <span className="session-card__label">
-                    <Timer size={14} aria-hidden="true" />
-                    {running ? "Séance en cours" : "Chrono"}
-                </span>
                 <span className="session-card__time" role="timer" aria-label="Durée de la séance">
                     {formatDuration(running ? elapsed : 0)}
                 </span>

@@ -53,7 +53,7 @@ export default function ChangePasswordPage() {
 
     return (
         <main className="page-shell page-shell--form">
-            <PageHeader title="Mot de passe" eyebrow="Profil" subtitle="Choisis un mot de passe robuste." backHref="/profile" />
+            <PageHeader title="Mot de passe" backHref="/profile" />
 
             <form className="page-form" onSubmit={handleSubmit} noValidate>
                 <Section title="Mot de passe actuel">
@@ -70,10 +70,7 @@ export default function ChangePasswordPage() {
                     </div>
                 </Section>
 
-                <Section
-                    title="Nouveau mot de passe"
-                    hint="8 à 128 caractères, avec une majuscule, une minuscule, un chiffre et un caractère spécial."
-                >
+                <Section title="Nouveau mot de passe">
                     <div className="card card--padded form-stack">
                         <PasswordInput
                             id="new_password"
@@ -100,7 +97,6 @@ export default function ChangePasswordPage() {
                     <div className="option-card__head">
                         <label className="option-card__text" htmlFor="revoke_others">
                             <span className="option-card__title">Déconnecter mes autres appareils</span>
-                            <span className="option-card__description">Ferme les sessions ouvertes ailleurs</span>
                         </label>
                         <Switch id="revoke_others" label="Déconnecter mes autres appareils" checked={revokeOthers} onChange={setRevokeOthers} />
                     </div>

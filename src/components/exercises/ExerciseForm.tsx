@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDownWideNarrow, Armchair, Cable, Layers, MoveVertical, Pencil, RectangleHorizontal, Shield, X, Zap } from "lucide-react";
+import { ArrowDownWideNarrow, Armchair, Cable, MoveVertical, Pencil, RectangleHorizontal, Shield, X, Zap } from "lucide-react";
 import { createExercise } from "@/api/services/exercise.service";
 import { getErrorMessage } from "@/api/config/api.config";
 import { useFeedback } from "@/hooks/useFeedback";
@@ -19,7 +19,6 @@ import {
 import { sanitizeIntInput, sanitizeWeightInput } from "@/utils/format.utils";
 import PageHeader from "@/components/ui/PageHeader";
 import Section from "@/components/ui/Section";
-import Field from "@/components/ui/Field";
 import MetricInput from "@/components/ui/MetricInput";
 import OptionCard from "@/components/ui/OptionCard";
 import Stepper from "@/components/ui/Stepper";
@@ -29,16 +28,13 @@ import StickyFooter from "@/components/ui/StickyFooter";
 import HandIcon from "@/components/icons/HandIcon";
 import SupersetSheet from "@/components/exercises/SupersetSheet";
 
-/** Présentation des réglages machine : nom court, description et icône distincts. */
-const MACHINE_SETTING_UI: Record<(typeof MACHINE_SETTINGS)[number], { title: string; description: string; icon: typeof Cable }> = {
-    "Réglage Poulie": { title: "Poulie", description: "Hauteur de la poulie", icon: Cable },
-    "Réglage Banc": { title: "Banc", description: "Inclinaison du banc", icon: RectangleHorizontal },
-    "Réglage Dossier": { title: "Dossier", description: "Position du dossier", icon: Armchair },
-    "Réglage Thoracique": { title: "Thoracique", description: "Appui thoracique", icon: Shield },
-    "Réglage Assise": { title: "Assise", description: "Hauteur de l'assise", icon: MoveVertical },
+const MACHINE_SETTING_UI: Record<(typeof MACHINE_SETTINGS)[number], { title: string; icon: typeof Cable }> = {
+    "Réglage Poulie": { title: "Poulie", icon: Cable },
+    "Réglage Banc": { title: "Banc", icon: RectangleHorizontal },
+    "Réglage Dossier": { title: "Dossier", icon: Armchair },
+    "Réglage Thoracique": { title: "Thoracique", icon: Shield },
+    "Réglage Assise": { title: "Assise", icon: MoveVertical },
 };
-
-const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
 
 export default function ExerciseForm({ workoutId }: { workoutId: number }) {
     const router = useRouter();
@@ -53,13 +49,7 @@ export default function ExerciseForm({ workoutId }: { workoutId: number }) {
     const setMachine = (name: string, patch: Partial<{ enabled: boolean; value: number }>) =>
         setForm((f) => ({ ...f, settings: { ...f.settings, [name]: { ...f.settings[name], ...patch } } }));
 
-    const setCount = Number(form.sets) || 0;
     const canSubmit = canSubmitExerciseForm(form) && !submitting;
-
-    const summary =
-        setCount > 0 && form.weight && form.reps
-            ? `${plural(setCount, "série")} de ${form.reps} reps à ${form.weight} kg`
-            : "Indique le nombre de séries, la charge et les répétitions.";
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
@@ -89,35 +79,27 @@ export default function ExerciseForm({ workoutId }: { workoutId: number }) {
         setSupersetIndex(null);
     };
 
-    const enabledSettings = MACHINE_SETTINGS.filter((n) => form.settings[n].enabled).length + (form.gripEnabled ? 1 : 0);
-
     return (
         <main className="page-shell page-shell--form">
-            <PageHeader
-                title="Nouvel exercice"
-                subtitle="Les séries sont créées automatiquement à partir de ces valeurs."
-                backHref={backHref}
-                dismiss
-            />
+            <PageHeader title="Nouvel exercice" backHref={backHref} dismiss />
 
             <form className="exercise-form" onSubmit={handleSubmit} noValidate>
-                <Section title="Exercice">
+                <Section title="Nom">
                     <div className="card card--padded">
-                        <Field label="Nom de l'exercice" htmlFor="exercise-name">
-                            <input
-                                id="exercise-name"
-                                className="text-input"
-                                placeholder="Ex. Squat"
-                                value={form.name}
-                                maxLength={100}
-                                autoComplete="off"
-                                onChange={(e) => set({ name: e.target.value })}
-                            />
-                        </Field>
+                        <input
+                            id="exercise-name"
+                            aria-label="Nom de l'exercice"
+                            className="text-input"
+                            placeholder="Squat"
+                            value={form.name}
+                            maxLength={100}
+                            autoComplete="off"
+                            onChange={(e) => set({ name: e.target.value })}
+                        />
                     </div>
                 </Section>
 
-                <Section title="Séries" hint={summary}>
+                <Section title="Séries">
                     <div className="metric-grid">
                         <MetricInput id="sets" label="Séries" value={form.sets} onChange={(v) => set({ sets: sanitizeIntInput(v, 2) })} />
                         <MetricInput
@@ -132,14 +114,13 @@ export default function ExerciseForm({ workoutId }: { workoutId: number }) {
                     </div>
                 </Section>
 
-                <Section title="Techniques" hint="Optionnel : enchaînements ajoutés à chaque série.">
+                <Section title="Techniques">
                     <div className="stack">
                         <OptionCard
                             id="drop"
                             icon={<ArrowDownWideNarrow />}
                             tone="orange"
                             title="Dégressif"
-                            description="Une série allégée juste après chaque série"
                             checked={form.dropEnabled}
                             onChange={(dropEnabled) => set({ dropEnabled })}
                         >
@@ -161,10 +142,6 @@ export default function ExerciseForm({ workoutId }: { workoutId: number }) {
                                     onChange={(v) => set({ dropReps: sanitizeIntInput(v) })}
                                 />
                             </div>
-                            <p className="hint">
-                                <Layers size={14} aria-hidden="true" />
-                                {setCount > 0 ? `${plural(setCount, "série")}, comme l'exercice` : "Même nombre de séries que l'exercice"}
-                            </p>
                         </OptionCard>
 
                         <div className={`option-card ${form.supersets.length > 0 ? "option-card--on" : ""}`}>
@@ -174,9 +151,6 @@ export default function ExerciseForm({ workoutId }: { workoutId: number }) {
                                 </IconBox>
                                 <span className="option-card__text">
                                     <span className="option-card__title">Supersets</span>
-                                    <span className="option-card__description">
-                                        Exercices enchaînés sans repos ({form.supersets.length}/{MAX_SUPERSETS})
-                                    </span>
                                 </span>
                             </div>
                             <div className="option-card__body">
@@ -218,23 +192,18 @@ export default function ExerciseForm({ workoutId }: { workoutId: number }) {
                     </div>
                 </Section>
 
-                <Section
-                    title="Réglages machine"
-                    aside={enabledSettings > 0 ? `${enabledSettings} actif${enabledSettings > 1 ? "s" : ""}` : undefined}
-                    hint="Active ceux de ta machine pour les retrouver pendant la séance."
-                >
+                <Section title="Réglages">
                     <div className="stack stack--sm">
                         <OptionCard
                             id="grip"
                             icon={<HandIcon size={20} />}
                             title="Prise"
-                            description="Type ou largeur de prise"
                             checked={form.gripEnabled}
                             onChange={(gripEnabled) => set({ gripEnabled })}
                         >
                             <input
                                 className="text-input"
-                                placeholder="Ex. Large, serrée, neutre…"
+                                placeholder="Large, serrée…"
                                 aria-label="Type de prise"
                                 value={form.grip}
                                 maxLength={255}
@@ -243,21 +212,17 @@ export default function ExerciseForm({ workoutId }: { workoutId: number }) {
                         </OptionCard>
 
                         {MACHINE_SETTINGS.map((name) => {
-                            const { title, description, icon: Icon } = MACHINE_SETTING_UI[name];
+                            const { title, icon: Icon } = MACHINE_SETTING_UI[name];
                             return (
                                 <OptionCard
                                     key={name}
                                     id={`setting-${title.toLowerCase()}`}
                                     icon={<Icon />}
                                     title={title}
-                                    description={description}
                                     checked={form.settings[name].enabled}
                                     onChange={(enabled) => setMachine(name, { enabled })}
                                 >
-                                    <div className="option-card__row">
-                                        <span className="option-card__row-label">Cran</span>
-                                        <Stepper label={title} value={form.settings[name].value} onChange={(value) => setMachine(name, { value })} />
-                                    </div>
+                                    <Stepper label={title} value={form.settings[name].value} onChange={(value) => setMachine(name, { value })} />
                                 </OptionCard>
                             );
                         })}
@@ -274,7 +239,6 @@ export default function ExerciseForm({ workoutId }: { workoutId: number }) {
             {supersetIndex !== null && (
                 <SupersetSheet
                     initial={supersetIndex >= 0 ? form.supersets[supersetIndex] : null}
-                    setCount={form.sets}
                     onSave={saveSuperset}
                     onClose={() => setSupersetIndex(null)}
                 />

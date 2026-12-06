@@ -4,7 +4,6 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { ChevronRight, Timer } from "lucide-react";
 import { useWorkouts } from "@/hooks/useWorkouts";
-import { useAuth } from "@/hooks/useAuth";
 import { useElapsed, useWorkoutSession } from "@/hooks/useWorkoutSession";
 import { DayOfWeek } from "@/types/workout.types";
 import { dateToDay } from "@/utils/days.utils";
@@ -24,7 +23,6 @@ function RunningSession({ workoutId, name }: { workoutId: number; name: string }
                 <Timer />
             </IconBox>
             <span className="running-session__text">
-                <span className="running-session__label">Séance en cours</span>
                 <span className="running-session__name">{name}</span>
             </span>
             <span className="running-session__time" role="timer">
@@ -36,7 +34,6 @@ function RunningSession({ workoutId, name }: { workoutId: number; name: string }
 }
 
 export default function HomePage() {
-    const { user } = useAuth();
     const { workouts, loading } = useWorkouts();
     const { session } = useWorkoutSession();
 
@@ -51,7 +48,7 @@ export default function HomePage() {
 
     return (
         <main className="page-shell home-page">
-            <PageHeader root title="Accueil" eyebrow={user ? `Salut ${user.first_name} !` : undefined} />
+            <PageHeader root title="Accueil" />
 
             <div className="card">
                 <WeekDays plannedDays={plannedDays} />
@@ -72,11 +69,7 @@ export default function HomePage() {
                     </ul>
                 ) : (
                     <div className="card card--padded home-page__rest">
-                        <p className="home-page__rest-title">Jour de repos</p>
                         <p className="hint">Aucune séance prévue aujourd&apos;hui.</p>
-                        <Link href="/workouts" className="text-link">
-                            Voir mes séances
-                        </Link>
                     </div>
                 )}
             </Section>
