@@ -1,0 +1,109 @@
+@use "../variables" as *;
+
+.profile-page {
+  .page-title {
+    margin-bottom: 4px;
+  }
+
+  &__name {
+    font-size: 28px;
+    letter-spacing: 1px;
+    margin: 0 10px 40px;
+  }
+}
+
+.informations-page {
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 20px;
+  }
+}
+
+.info-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 64px;
+  padding: 6px 10px 2px 45px;
+  border-radius: $radius-input;
+  border: 2px solid transparent;
+  background: $second-background;
+  text-align: left;
+
+  &__icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: $primary;
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__label {
+    font-size: 16px;
+    color: $placeholder;
+    letter-spacing: 1px;
+  }
+
+  &__value {
+    font-size: 26px;
+    letter-spacing: 1px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__edit {
+    color: $placeholder;
+    flex-shrink: 0;
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    height: 50px;
+    padding-top: 4px;
+    font-size: $font-input;
+    letter-spacing: 1px;
+  }
+
+  &--editing {
+    border-color: $secondary;
+  }
+
+  &--readonly {
+    opacity: 0.7;
+  }
+}
+
+.password-page .auth-form .button {
+  margin-top: 20px;
+}
+
+.contact-page__button {
+  margin-top: 10px;
+  font-size: 24px;
+  overflow-wrap: anywhere;
+}
+
+.delete-page__form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
