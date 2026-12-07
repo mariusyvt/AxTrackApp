@@ -38,6 +38,16 @@ services:
       - "traefik.http.routers.axtrack-front.middlewares=secure-headers@file,web-ratelimit@file"
       - "traefik.http.routers.axtrack-front.service=axtrack-front"
 
+      # Router www → redirect vers apex
+      - "traefik.http.routers.axtrack-front-www.rule=Host(`www.${APP_DOMAIN}`)"
+      - "traefik.http.routers.axtrack-front-www.entrypoints=websecure"
+      - "traefik.http.routers.axtrack-front-www.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.axtrack-front-www.middlewares=axtrack-www-to-apex,secure-headers@file"
+      - "traefik.http.routers.axtrack-front-www.service=axtrack-front"
+      - "traefik.http.middlewares.axtrack-www-to-apex.redirectregex.regex=^https://www\\.(.*)"
+      - "traefik.http.middlewares.axtrack-www-to-apex.redirectregex.replacement=https://$${1}"
+      - "traefik.http.middlewares.axtrack-www-to-apex.redirectregex.permanent=true"
+
       - "traefik.http.services.axtrack-front.loadbalancer.server.port=3000"
 
 networks:
