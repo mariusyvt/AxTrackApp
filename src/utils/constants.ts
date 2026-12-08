@@ -1,5 +1,4 @@
 export const CGU_URL = "https://mariusyvt.me/";
-export const CONTACT_EMAIL = "contact@mariusyvt.me";
 
 /** Clés localStorage. */
 export const STORAGE_KEYS = {

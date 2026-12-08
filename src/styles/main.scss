@@ -146,7 +146,9 @@ input[type="radio"] {
 }
 
 // Les champs ont leur propre focus (bordure orange).
-input:focus-visible {
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
   outline: none;
 }
 
