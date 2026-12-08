@@ -19,7 +19,7 @@
 
     &:focus-within {
       border-color: $secondary;
-      box-shadow: $focus-ring;
+      box-shadow: inset 0 0 0 1px $secondary;
 
       .field__icon {
         color: $secondary;
@@ -48,6 +48,12 @@
     font-weight: $weight-medium;
     color: $text-strong;
     min-width: 0;
+    border-radius: inherit;
+
+    // Le focus est déjà visible sur le conteneur (bordure orange).
+    &:focus-visible {
+      outline: none;
+    }
 
     &--trailing {
       padding-right: 48px;
@@ -100,7 +106,7 @@
 
   &:focus-within {
     border-color: $secondary;
-    box-shadow: $focus-ring;
+    box-shadow: inset 0 0 0 1px $secondary;
   }
 
   &--flat {
