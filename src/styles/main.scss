@@ -61,12 +61,12 @@ body {
   line-height: 1.35;
 }
 
-// Bandeau sous la barre de statut quand le contenu passe dessous (safe-area-inset-top > 0).
-body::before {
-  content: "";
+// Bande opaque sous la barre de statut. iOS 26+ ne floute plus la barre de statut quand un vrai
+// élément fixe d'au moins 12px est collé en haut (un pseudo-élément ne suffit pas).
+.status-bar {
   position: fixed;
   inset: 0 0 auto;
-  height: $safe-top;
+  height: calc(12px + #{$safe-top});
   background: $background;
   z-index: $z-toast + 1;
   pointer-events: none;

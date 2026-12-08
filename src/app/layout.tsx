@@ -59,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     return (
         <html lang="fr" className={`${inter.variable} ${mango.variable}`}>
             <body>
+                <div className="status-bar" aria-hidden="true" />
                 <AppShell>{children}</AppShell>
             </body>
         </html>
