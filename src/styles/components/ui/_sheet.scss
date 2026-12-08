@@ -76,6 +76,15 @@
     &--danger {
       color: $danger;
     }
+
+    &--selected {
+      border-color: $primary;
+    }
+  }
+
+  &__option-check {
+    margin-left: auto;
+    color: $primary;
   }
 
   &__actions {

@@ -15,6 +15,8 @@ interface PageHeaderProps {
     dismiss?: boolean;
     /** Boutons ronds à droite (options, ajout). */
     actions?: ReactNode;
+    /** Bouton aligné à droite du titre (ex. tri). */
+    titleAction?: ReactNode;
     /** Pages racines (onglets) : titre plus grand, en vert. */
     root?: boolean;
     /** Photo de profil en haut à droite (par défaut : partout sauf formulaires et pages du profil). */
@@ -22,7 +24,7 @@ interface PageHeaderProps {
 }
 
 /** En-tête de page façon Fylt : barre (retour + actions) puis titres. */
-export default function PageHeader({ title, eyebrow, subtitle, backHref, dismiss, actions, root, avatar }: PageHeaderProps) {
+export default function PageHeader({ title, eyebrow, subtitle, backHref, dismiss, actions, titleAction, root, avatar }: PageHeaderProps) {
     const router = useRouter();
     const pathname = usePathname();
     const showAvatar = avatar ?? (!dismiss && !pathname.startsWith("/profile"));
@@ -53,7 +55,14 @@ export default function PageHeader({ title, eyebrow, subtitle, backHref, dismiss
             )}
             <div className="page-header__titles">
                 {eyebrow && <p className="page-header__eyebrow">{eyebrow}</p>}
-                <h1 className="page-header__title">{title}</h1>
+                {titleAction ? (
+                    <div className="page-header__title-row">
+                        <h1 className="page-header__title">{title}</h1>
+                        {titleAction}
+                    </div>
+                ) : (
+                    <h1 className="page-header__title">{title}</h1>
+                )}
                 {subtitle && <p className="page-header__subtitle">{subtitle}</p>}
             </div>
         </header>
