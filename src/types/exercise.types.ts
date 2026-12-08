@@ -10,6 +10,8 @@ export interface ExerciseSet extends Timestamps {
     set_number: number;
     weight: number;
     reps: number;
+    /** Séries de travail d'un exercice `duration` (secondes). */
+    duration_seconds?: number;
 }
 
 export type DropSet = ExerciseSet;
@@ -30,10 +32,14 @@ export interface ExerciseSetting extends Timestamps {
     enabled: boolean;
 }
 
+/** `reps` : poids × répétitions ; `duration` : poids (optionnel) × durée (planche, cardio). */
+export type ExerciseType = "reps" | "duration";
+
 export interface Exercise extends Timestamps {
     id: number;
     workout_id: number;
     name: string;
+    type: ExerciseType;
     position: number;
     drop_set_enabled: boolean;
     completed: boolean;
@@ -49,6 +55,14 @@ export interface SetBlock {
     reps: number;
 }
 
+/** Séries de travail à la création : `reps` ou `duration_seconds` selon le type. */
+export interface WorkingSetBlock {
+    count: number;
+    weight: number;
+    reps?: number;
+    duration_seconds?: number;
+}
+
 export interface SupersetBlock {
     name: string;
     weight: number;
@@ -62,7 +76,8 @@ export type CreateSettingPayload =
 /** Corps de `POST /workouts/:id/exercises` (création complète en une transaction). */
 export interface CreateExercisePayload {
     name: string;
-    sets: SetBlock;
+    type: ExerciseType;
+    sets: WorkingSetBlock;
     drop_sets?: SetBlock;
     supersets?: SupersetBlock[];
     settings?: CreateSettingPayload[];
@@ -78,6 +93,8 @@ export interface PatchExercisePayload {
 export interface PatchSetPayload {
     weight?: number;
     reps?: number;
+    /** Séries de travail uniquement. */
+    duration_seconds?: number;
     /** Supersets uniquement : renomme toutes les séries du superset. */
     name?: string;
 }
@@ -89,6 +106,7 @@ export type SetKind = "sets" | "drop-sets" | "supersets";
 export interface AddSetPayload {
     weight?: number;
     reps?: number;
+    duration_seconds?: number;
     /** Supersets uniquement. */
     name?: string;
 }

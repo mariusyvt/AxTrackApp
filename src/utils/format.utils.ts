@@ -9,6 +9,32 @@ export const formatDuration = (totalSeconds: number): string => {
     return hours > 0 ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${minutes}:${pad(seconds)}`;
 };
 
+/** Durée d'une série : 999 min 59 s maximum à la saisie. */
+export const MAX_SET_DURATION_DIGITS = 5;
+
+/** Durée d'une série en secondes → `m:ss` (minutes non plafonnées : 75:00). */
+export const formatSetDuration = (totalSeconds: number | null | undefined): string => {
+    const s = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+    return `${Math.floor(s / 60)}:${pad(s % 60)}`;
+};
+
+/**
+ * Saisie façon minuteur sur clavier numérique : les chiffres remplissent depuis la droite
+ * (« 1 » → 0:01, « 130 » → 1:30). Vide s'il ne reste que des zéros (effacement au retour arrière).
+ */
+export const sanitizeDurationInput = (raw: string): string => {
+    const digits = raw.replace(/\D/g, "").replace(/^0+/, "").slice(0, MAX_SET_DURATION_DIGITS);
+    if (!digits) return "";
+    const padded = digits.padStart(3, "0");
+    return `${Number(padded.slice(0, -2))}:${padded.slice(-2)}`;
+};
+
+/** `m:ss` (ou chiffres seuls, lus comme un minuteur) → secondes ; `null` si vide ou invalide. */
+export const parseDurationInput = (raw: string): number | null => {
+    const match = /^(\d+):(\d{2})$/.exec(sanitizeDurationInput(raw));
+    return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+};
+
 /** ISO → `dd/MM/yyyy à HH:mm` (heure locale). */
 export const formatDateTime = (iso: string): string => {
     const d = new Date(iso);

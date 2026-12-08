@@ -1,5 +1,5 @@
-import { CreateExercisePayload, CreateSettingPayload } from "@/types/exercise.types";
-import { MAX_REPS, MAX_WEIGHT, parseIntStrict, parseWeight } from "@/utils/format.utils";
+import { CreateExercisePayload, CreateSettingPayload, ExerciseType } from "@/types/exercise.types";
+import { MAX_REPS, MAX_WEIGHT, parseDurationInput, parseIntStrict, parseWeight } from "@/utils/format.utils";
 
 /** Réglages machine proposés à la création (valeur entière 0–10). */
 export const MACHINE_SETTINGS = [
@@ -30,9 +30,12 @@ export interface MachineSettingDraft {
 /** État du formulaire de création d'exercice (valeurs saisies, en texte). */
 export interface ExerciseFormState {
     name: string;
+    type: ExerciseType;
     sets: string;
     weight: string;
     reps: string;
+    /** Exercice `duration` : saisie `m:ss`. */
+    duration: string;
     dropEnabled: boolean;
     dropWeight: string;
     dropReps: string;
@@ -44,9 +47,11 @@ export interface ExerciseFormState {
 
 export const createEmptyExerciseForm = (): ExerciseFormState => ({
     name: "",
+    type: "reps",
     sets: "",
     weight: "",
     reps: "",
+    duration: "",
     dropEnabled: false,
     dropWeight: "",
     dropReps: "",
@@ -56,9 +61,12 @@ export const createEmptyExerciseForm = (): ExerciseFormState => ({
     settings: Object.fromEntries(MACHINE_SETTINGS.map((n) => [n, { enabled: false, value: 0 }])),
 });
 
-/** « Créer » est actif dès que nom, séries, poids et reps sont renseignés. */
-export const canSubmitExerciseForm = (form: ExerciseFormState): boolean =>
-    form.name.trim() !== "" && form.sets.trim() !== "" && form.weight.trim() !== "" && form.reps.trim() !== "";
+/** « Créer » est actif dès que nom, séries, poids et reps sont renseignés (durée : nom, séries et durée, poids optionnel). */
+export const canSubmitExerciseForm = (form: ExerciseFormState): boolean => {
+    if (form.name.trim() === "" || form.sets.trim() === "") return false;
+    if (form.type === "duration") return form.duration.trim() !== "";
+    return form.weight.trim() !== "" && form.reps.trim() !== "";
+};
 
 const parseWeightField = (raw: string, label: string): number | string => {
     const value = parseWeight(raw);
@@ -89,6 +97,25 @@ export const validateSupersets = (supersets: SupersetDraft[]): string | null => 
     return null;
 };
 
+const validateGrip = (form: ExerciseFormState): string | null => {
+    if (!form.gripEnabled) return null;
+    const grip = form.grip.trim();
+    if (!grip) return "Veuillez renseigner le type de prise";
+    if (grip.length > 255) return "Le type de prise doit faire 255 caractères maximum";
+    return null;
+};
+
+/** Réglages machine cochés + prise (à valider avant avec `validateGrip`). */
+const buildSettings = (form: ExerciseFormState): { settings?: CreateSettingPayload[] } => {
+    const settings: CreateSettingPayload[] = MACHINE_SETTINGS.filter((n) => form.settings[n]?.enabled).map((n) => ({
+        name: n,
+        type: "int",
+        int_value: form.settings[n].value,
+    }));
+    if (form.gripEnabled) settings.push({ name: GRIP_SETTING_NAME, type: "string", string_value: form.grip.trim() });
+    return settings.length > 0 ? { settings } : {};
+};
+
 export type BuildExerciseResult = { payload: CreateExercisePayload; error?: undefined } | { payload?: undefined; error: string };
 
 /**
@@ -105,12 +132,24 @@ export const buildExercisePayload = (form: ExerciseFormState): BuildExerciseResu
         return { error: `Le nombre de sets doit être compris entre 1 et ${MAX_SET_COUNT}` };
     }
 
+    if (form.type === "duration") {
+        const weight = form.weight.trim() ? parseWeightField(form.weight, "Exercice") : 0;
+        if (typeof weight === "string") return { error: weight };
+        const duration = parseDurationInput(form.duration);
+        if (duration === null || duration < 1) return { error: "Veuillez renseigner une durée (ex. 1:30)" };
+        const gripError = validateGrip(form);
+        if (gripError) return { error: gripError };
+        return {
+            payload: { name, type: "duration", sets: { count, weight, duration_seconds: duration }, ...buildSettings(form) },
+        };
+    }
+
     const weight = parseWeightField(form.weight, "Exercice");
     if (typeof weight === "string") return { error: weight };
     const reps = parseRepsField(form.reps, "Exercice");
     if (typeof reps === "string") return { error: reps };
 
-    const payload: CreateExercisePayload = { name, sets: { count, weight, reps } };
+    const payload: CreateExercisePayload = { name, type: "reps", sets: { count, weight, reps } };
 
     if (form.dropEnabled) {
         if (!form.dropWeight.trim() || !form.dropReps.trim()) {
@@ -133,20 +172,7 @@ export const buildExercisePayload = (form: ExerciseFormState): BuildExerciseResu
         }));
     }
 
-    const settings: CreateSettingPayload[] = MACHINE_SETTINGS.filter((n) => form.settings[n]?.enabled).map((n) => ({
-        name: n,
-        type: "int",
-        int_value: form.settings[n].value,
-    }));
-
-    if (form.gripEnabled) {
-        const grip = form.grip.trim();
-        if (!grip) return { error: "Veuillez renseigner le type de prise" };
-        if (grip.length > 255) return { error: "Le type de prise doit faire 255 caractères maximum" };
-        settings.push({ name: GRIP_SETTING_NAME, type: "string", string_value: grip });
-    }
-
-    if (settings.length > 0) payload.settings = settings;
-
-    return { payload };
+    const gripError = validateGrip(form);
+    if (gripError) return { error: gripError };
+    return { payload: { ...payload, ...buildSettings(form) } };
 };

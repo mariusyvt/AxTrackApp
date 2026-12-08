@@ -7,7 +7,7 @@ import {
     PatchSettingPayload,
     SetKind,
 } from "@/types/exercise.types";
-import { formatWeight, MAX_REPS, MAX_WEIGHT, parseIntStrict, parseWeight } from "@/utils/format.utils";
+import { formatSetDuration, formatWeight, MAX_REPS, MAX_WEIGHT, parseIntStrict, parseWeight } from "@/utils/format.utils";
 import {
     createEmptyExerciseForm,
     ExerciseFormState,
@@ -47,6 +47,8 @@ export const exerciseToForm = (exercise: Exercise): ExerciseFormState => {
     const firstDrop = [...exercise.drop_sets].sort((a, b) => a.set_number - b.set_number)[0];
 
     form.name = exercise.name;
+    form.type = exercise.type ?? "reps";
+    form.duration = firstSet && form.type === "duration" ? formatSetDuration(firstSet.duration_seconds) : "";
     form.sets = String(exercise.sets.length);
     form.weight = firstSet ? formatWeight(firstSet.weight) : "";
     form.reps = firstSet ? String(firstSet.reps) : "";

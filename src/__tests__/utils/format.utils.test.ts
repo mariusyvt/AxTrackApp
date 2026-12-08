@@ -4,12 +4,39 @@ import {
     formatDate,
     formatDateTime,
     formatDuration,
+    formatSetDuration,
     formatWeight,
+    parseDurationInput,
     parseIntStrict,
     parseWeight,
+    sanitizeDurationInput,
     sanitizeIntInput,
     sanitizeWeightInput,
 } from "@/utils/format.utils";
+
+describe("durée d'une série", () => {
+    it("saisie façon minuteur : les chiffres remplissent depuis la droite", () => {
+        expect(sanitizeDurationInput("1")).toBe("0:01");
+        expect(sanitizeDurationInput("0:013")).toBe("0:13");
+        expect(sanitizeDurationInput("0:130")).toBe("1:30");
+        expect(sanitizeDurationInput("1:3")).toBe("0:13");
+        expect(sanitizeDurationInput("0:0")).toBe("");
+        expect(sanitizeDurationInput("abc")).toBe("");
+        expect(sanitizeDurationInput("1234567")).toBe("123:45");
+    });
+
+    it("parse en secondes", () => {
+        expect(parseDurationInput("1:30")).toBe(90);
+        expect(parseDurationInput("0:90")).toBe(90);
+        expect(parseDurationInput("")).toBeNull();
+    });
+
+    it("formate en m:ss sans plafond d'heure", () => {
+        expect(formatSetDuration(90)).toBe("1:30");
+        expect(formatSetDuration(4500)).toBe("75:00");
+        expect(formatSetDuration(undefined)).toBe("0:00");
+    });
+});
 
 describe("formatDuration", () => {
     it("formate en m:ss puis h:mm:ss au-delà d'une heure", () => {

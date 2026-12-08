@@ -28,7 +28,7 @@ describe("canSubmitExerciseForm", () => {
 describe("buildExercisePayload", () => {
     it("construit le payload minimal (l'API génère sets.count séries)", () => {
         expect(buildExercisePayload(form({ name: "  Squat  " }))).toEqual({
-            payload: { name: "Squat", sets: { count: 4, weight: 100, reps: 8 } },
+            payload: { name: "Squat", type: "reps", sets: { count: 4, weight: 100, reps: 8 } },
         });
     });
 
@@ -54,6 +54,7 @@ describe("buildExercisePayload", () => {
         expect(result.error).toBeUndefined();
         expect(result.payload).toEqual({
             name: "Squat",
+            type: "reps",
             sets: { count: 4, weight: 62.5, reps: 8 },
             drop_sets: { count: 4, weight: 70, reps: 10 },
             supersets: [{ name: "Fentes", weight: 20, reps: 12 }],
@@ -85,6 +86,32 @@ describe("buildExercisePayload", () => {
     it("exige les valeurs du dégressif et de la prise quand ils sont activés", () => {
         expect(buildExercisePayload(form({ dropEnabled: true })).error).toMatch(/dégressif/);
         expect(buildExercisePayload(form({ gripEnabled: true, grip: " " })).error).toMatch(/type de prise/);
+    });
+});
+
+describe("exercice en durée", () => {
+    const duration = (patch: Partial<ExerciseFormState> = {}) =>
+        form({ name: "Planche", type: "duration", weight: "", reps: "", duration: "1:30", ...patch });
+
+    it("« Créer » actif sans poids ni reps, mais pas sans durée", () => {
+        expect(canSubmitExerciseForm(duration())).toBe(true);
+        expect(canSubmitExerciseForm(duration({ duration: "" }))).toBe(false);
+    });
+
+    it("poids optionnel (0 par défaut), durée en secondes", () => {
+        expect(buildExercisePayload(duration())).toEqual({
+            payload: { name: "Planche", type: "duration", sets: { count: 4, weight: 0, duration_seconds: 90 } },
+        });
+        expect(buildExercisePayload(duration({ weight: "10" })).payload?.sets.weight).toBe(10);
+    });
+
+    it("ignore dégressif et supersets, refuse une durée nulle", () => {
+        const result = buildExercisePayload(
+            duration({ dropEnabled: true, dropWeight: "1", dropReps: "1", supersets: [{ name: "X", weight: "1", reps: "1" }] })
+        );
+        expect(result.payload?.drop_sets).toBeUndefined();
+        expect(result.payload?.supersets).toBeUndefined();
+        expect(buildExercisePayload(duration({ duration: "0:00" })).error).toBeDefined();
     });
 });
 

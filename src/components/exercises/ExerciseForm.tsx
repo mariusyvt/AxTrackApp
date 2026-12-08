@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowDownWideNarrow, Armchair, Cable, MoveVertical, Pencil, RectangleHorizontal, Shield, X, Zap } from "lucide-react";
 import { createExercise } from "@/api/services/exercise.service";
 import { runExerciseEditPlan } from "@/api/services/exercise-edit.service";
-import { Exercise } from "@/types/exercise.types";
+import { Exercise, ExerciseType } from "@/types/exercise.types";
 import { buildExerciseEditPlan, exerciseToForm } from "@/utils/exercise-edit.utils";
 import { getErrorMessage } from "@/api/config/api.config";
 import { useFeedback } from "@/hooks/useFeedback";
@@ -19,12 +19,13 @@ import {
     SupersetDraft,
     validateSupersets,
 } from "@/utils/exercise-form.utils";
-import { sanitizeIntInput, sanitizeWeightInput } from "@/utils/format.utils";
+import { sanitizeDurationInput, sanitizeIntInput, sanitizeWeightInput } from "@/utils/format.utils";
 import PageHeader from "@/components/ui/PageHeader";
 import Section from "@/components/ui/Section";
 import MetricInput from "@/components/ui/MetricInput";
 import OptionCard from "@/components/ui/OptionCard";
 import Stepper from "@/components/ui/Stepper";
+import Segmented, { SegmentedOption } from "@/components/ui/Segmented";
 import AddButton from "@/components/ui/AddButton";
 import IconBox from "@/components/ui/IconBox";
 import StickyFooter from "@/components/ui/StickyFooter";
@@ -38,6 +39,11 @@ const MACHINE_SETTING_UI: Record<(typeof MACHINE_SETTINGS)[number], { title: str
     "Réglage Thoracique": { title: "Thoracique", icon: Shield },
     "Réglage Assise": { title: "Assise", icon: MoveVertical },
 };
+
+const TYPE_OPTIONS: SegmentedOption<ExerciseType>[] = [
+    { value: "reps", label: "Répétitions" },
+    { value: "duration", label: "Durée", hint: "planche, cardio" },
+];
 
 interface ExerciseFormProps {
     workoutId: number;
@@ -54,6 +60,7 @@ export default function ExerciseForm({ workoutId, exercise }: ExerciseFormProps)
     const [submitting, setSubmitting] = useState(false);
 
     const isEdit = exercise !== undefined;
+    const isDuration = form.type === "duration";
     const backHref = isEdit ? `/exercises/${exercise.id}` : `/workouts/${workoutId}`;
     const set = (patch: Partial<ExerciseFormState>) => setForm((f) => ({ ...f, ...patch }));
     const setMachine = (name: string, patch: Partial<{ enabled: boolean; value: number }>) =>
@@ -127,98 +134,117 @@ export default function ExerciseForm({ workoutId, exercise }: ExerciseFormProps)
                 </Section>
 
                 {!isEdit && (
+                    <Section title="Type">
+                        <Segmented label="Type d'exercice" options={TYPE_OPTIONS} value={form.type} onChange={(type) => set({ type })} />
+                    </Section>
+                )}
+
+                {!isEdit && (
                     <Section title="Séries">
                         <div className="metric-grid">
                             <MetricInput id="sets" label="Séries" value={form.sets} onChange={(v) => set({ sets: sanitizeIntInput(v, 2) })} />
                             <MetricInput
                                 id="weight"
-                                label="Poids"
+                                label={isDuration ? "Lest" : "Poids"}
                                 unit="kg"
                                 mode="decimal"
                                 value={form.weight}
                                 onChange={(v) => set({ weight: sanitizeWeightInput(v) })}
                             />
-                            <MetricInput id="reps" label="Reps" value={form.reps} onChange={(v) => set({ reps: sanitizeIntInput(v) })} />
+                            {isDuration ? (
+                                <MetricInput
+                                    id="duration"
+                                    label="Durée"
+                                    unit="min"
+                                    placeholder="0:00"
+                                    value={form.duration}
+                                    onChange={(v) => set({ duration: sanitizeDurationInput(v) })}
+                                />
+                            ) : (
+                                <MetricInput id="reps" label="Reps" value={form.reps} onChange={(v) => set({ reps: sanitizeIntInput(v) })} />
+                            )}
                         </div>
                     </Section>
                 )}
 
-                <Section title="Techniques">
-                    <div className="stack">
-                        <OptionCard
-                            id="drop"
-                            icon={<ArrowDownWideNarrow />}
-                            title="Dégressif"
-                            checked={form.dropEnabled}
-                            onChange={(dropEnabled) => set({ dropEnabled })}
-                        >
-                            <div className="metric-grid metric-grid--2">
-                                <MetricInput
-                                    id="drop-weight"
-                                    label="Poids"
-                                    unit="kg"
-                                    mode="decimal"
-                                    flat
-                                    value={form.dropWeight}
-                                    onChange={(v) => set({ dropWeight: sanitizeWeightInput(v) })}
-                                />
-                                <MetricInput
-                                    id="drop-reps"
-                                    label="Reps"
-                                    flat
-                                    value={form.dropReps}
-                                    onChange={(v) => set({ dropReps: sanitizeIntInput(v) })}
-                                />
-                            </div>
-                        </OptionCard>
+                {!isDuration && (
+                    <Section title="Techniques">
+                        <div className="stack">
+                            <OptionCard
+                                id="drop"
+                                icon={<ArrowDownWideNarrow />}
+                                title="Dégressif"
+                                checked={form.dropEnabled}
+                                onChange={(dropEnabled) => set({ dropEnabled })}
+                            >
+                                <div className="metric-grid metric-grid--2">
+                                    <MetricInput
+                                        id="drop-weight"
+                                        label="Poids"
+                                        unit="kg"
+                                        mode="decimal"
+                                        flat
+                                        value={form.dropWeight}
+                                        onChange={(v) => set({ dropWeight: sanitizeWeightInput(v) })}
+                                    />
+                                    <MetricInput
+                                        id="drop-reps"
+                                        label="Reps"
+                                        flat
+                                        value={form.dropReps}
+                                        onChange={(v) => set({ dropReps: sanitizeIntInput(v) })}
+                                    />
+                                </div>
+                            </OptionCard>
 
-                        <div className={`option-card ${form.supersets.length > 0 ? "option-card--on" : ""}`}>
-                            <div className="option-card__head">
-                                <IconBox tone={form.supersets.length > 0 ? "orange" : "neutral"}>
-                                    <Zap />
-                                </IconBox>
-                                <span className="option-card__text">
-                                    <span className="option-card__title">Supersets</span>
-                                </span>
-                            </div>
-                            <div className="option-card__body">
-                                {form.supersets.length > 0 && (
-                                    <ul className="superset-list">
-                                        {form.supersets.map((s, i) => (
-                                            <li key={`${s.name}-${i}`} className="superset-list__item">
-                                                <button
-                                                    type="button"
-                                                    className="superset-list__main"
-                                                    onClick={() => setSupersetIndex(i)}
-                                                    aria-label={`Modifier ${s.name}`}
-                                                >
-                                                    <span className="superset-list__name">{s.name}</span>
-                                                    <span className="superset-list__meta">
-                                                        {s.weight} kg × {s.reps}
-                                                    </span>
-                                                    <Pencil size={14} aria-hidden="true" />
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className="superset-list__remove"
-                                                    aria-label={`Retirer ${s.name}`}
-                                                    onClick={() => set({ supersets: form.supersets.filter((_, j) => j !== i) })}
-                                                >
-                                                    <X size={16} />
-                                                </button>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
-                                <AddButton
-                                    label="Ajouter un superset"
-                                    onClick={() => setSupersetIndex(-1)}
-                                    disabled={form.supersets.length >= MAX_SUPERSETS}
-                                />
+                            <div className={`option-card ${form.supersets.length > 0 ? "option-card--on" : ""}`}>
+                                <div className="option-card__head">
+                                    <IconBox tone={form.supersets.length > 0 ? "orange" : "neutral"}>
+                                        <Zap />
+                                    </IconBox>
+                                    <span className="option-card__text">
+                                        <span className="option-card__title">Supersets</span>
+                                    </span>
+                                </div>
+                                <div className="option-card__body">
+                                    {form.supersets.length > 0 && (
+                                        <ul className="superset-list">
+                                            {form.supersets.map((s, i) => (
+                                                <li key={`${s.name}-${i}`} className="superset-list__item">
+                                                    <button
+                                                        type="button"
+                                                        className="superset-list__main"
+                                                        onClick={() => setSupersetIndex(i)}
+                                                        aria-label={`Modifier ${s.name}`}
+                                                    >
+                                                        <span className="superset-list__name">{s.name}</span>
+                                                        <span className="superset-list__meta">
+                                                            {s.weight} kg × {s.reps}
+                                                        </span>
+                                                        <Pencil size={14} aria-hidden="true" />
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className="superset-list__remove"
+                                                        aria-label={`Retirer ${s.name}`}
+                                                        onClick={() => set({ supersets: form.supersets.filter((_, j) => j !== i) })}
+                                                    >
+                                                        <X size={16} />
+                                                    </button>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
+                                    <AddButton
+                                        label="Ajouter un superset"
+                                        onClick={() => setSupersetIndex(-1)}
+                                        disabled={form.supersets.length >= MAX_SUPERSETS}
+                                    />
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </Section>
+                    </Section>
+                )}
 
                 <Section title="Réglages">
                     <div className="stack stack--sm">

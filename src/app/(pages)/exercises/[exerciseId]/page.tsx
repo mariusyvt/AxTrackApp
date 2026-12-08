@@ -20,10 +20,13 @@ import { useFeedback } from "@/hooks/useFeedback";
 import { useWorkoutSession } from "@/hooks/useWorkoutSession";
 import { getActiveIndex, getSupersetNames, groupSetsByNumber } from "@/utils/workout.utils";
 import {
+    formatSetDuration,
     formatWeight,
     MAX_REPS,
+    parseDurationInput,
     parseIntStrict,
     parseWeight,
+    sanitizeDurationInput,
     sanitizeIntInput,
     sanitizeWeightInput,
 } from "@/utils/format.utils";
@@ -48,6 +51,27 @@ const LIST_KEY: Record<SetKind, "sets" | "drop_sets" | "supersets"> = {
 };
 
 const cellKey = (cell: SetCell, field: SetField) => `${cell.kind}-${cell.row.id}-${field}`;
+
+const formatField = (cell: SetCell, field: SetField): string => {
+    if (field === "weight") return formatWeight(Number(cell.row.weight));
+    if (field === "duration_seconds") return formatSetDuration(cell.row.duration_seconds);
+    return String(cell.row.reps);
+};
+
+/** Texte nettoyé + valeur numérique (`null` tant que la saisie est incomplète). */
+const parseField = (field: SetField, raw: string): { text: string; value: number | null } => {
+    if (field === "weight") {
+        const text = sanitizeWeightInput(raw);
+        return { text, value: parseWeight(text) };
+    }
+    if (field === "duration_seconds") {
+        const text = sanitizeDurationInput(raw);
+        return { text, value: parseDurationInput(text) };
+    }
+    const text = sanitizeIntInput(raw, 4);
+    const value = parseIntStrict(text);
+    return value !== null && value > MAX_REPS ? { text: String(MAX_REPS), value: MAX_REPS } : { text, value };
+};
 
 /** Remplace la valeur `field` de la ligne `rowId` dans la liste `kind` de l'exercice. */
 const patchRow = (exercise: Exercise, kind: SetKind, rowId: number, field: SetField, value: number): Exercise => {
@@ -109,23 +133,17 @@ export default function ExerciseDetailPage() {
         [setExercise]
     );
 
-    const getValue = (cell: SetCell, field: SetField) =>
-        drafts[cellKey(cell, field)] ?? (field === "weight" ? formatWeight(Number(cell.row.weight)) : String(cell.row.reps));
+    const getValue = (cell: SetCell, field: SetField) => drafts[cellKey(cell, field)] ?? formatField(cell, field);
 
     const handleChange = (cell: SetCell, field: SetField, raw: string) => {
         if (!exercise) return;
         const key = cellKey(cell, field);
-        let text = field === "weight" ? sanitizeWeightInput(raw) : sanitizeIntInput(raw, 4);
-        let value = field === "weight" ? parseWeight(text) : parseIntStrict(text);
-        if (field === "reps" && value !== null && value > MAX_REPS) {
-            value = MAX_REPS;
-            text = String(MAX_REPS);
-        }
+        const { text, value } = parseField(field, raw);
         setDrafts((d) => ({ ...d, [key]: text }));
         if (value === null) return;
         const newValue = value;
 
-        if (!snapshots.current.has(key)) snapshots.current.set(key, Number(cell.row[field]));
+        if (!snapshots.current.has(key)) snapshots.current.set(key, Number(cell.row[field] ?? 0));
         setExercise((e) => (e ? patchRow(e, cell.kind, cell.row.id, field, newValue) : e));
 
         const existing = pending.current.get(key);
@@ -277,7 +295,7 @@ export default function ExerciseDetailPage() {
                         <div className="set-table__head" aria-hidden="true">
                             <span>Série</span>
                             <span>Poids</span>
-                            <span>Reps</span>
+                            <span>{exercise.type === "duration" ? "Durée" : "Reps"}</span>
                             <span>Fait</span>
                         </div>
                         <ul className="set-table__body">
@@ -292,6 +310,7 @@ export default function ExerciseDetailPage() {
                                     onBlur={handleBlur}
                                     onToggle={() => handleToggle(group.set.id)}
                                     onDelete={() => handleDeleteGroup(index)}
+                                    valueField={exercise.type === "duration" ? "duration_seconds" : "reps"}
                                 />
                             ))}
                         </ul>

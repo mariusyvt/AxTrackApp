@@ -5,7 +5,7 @@ import { ArrowDownWideNarrow, Check, Zap } from "lucide-react";
 import { ExerciseSet, SetKind } from "@/types/exercise.types";
 import { SetGroup } from "@/utils/workout.utils";
 
-export type SetField = "weight" | "reps";
+export type SetField = "weight" | "reps" | "duration_seconds";
 
 export interface SetCell {
     kind: SetKind;
@@ -27,7 +27,15 @@ interface SetRowProps {
     onBlur: (cell: SetCell, field: SetField) => void;
     onToggle: () => void;
     onDelete: () => void;
+    /** Deuxième colonne de la série : répétitions, ou durée pour un exercice `duration`. */
+    valueField?: "reps" | "duration_seconds";
 }
+
+const FIELD_UI: Record<SetField, { unit: string; aria: string; inputMode: "decimal" | "numeric" }> = {
+    weight: { unit: "kg", aria: "poids (kg)", inputMode: "decimal" },
+    reps: { unit: "reps", aria: "répétitions", inputMode: "numeric" },
+    duration_seconds: { unit: "min", aria: "durée (minutes:secondes)", inputMode: "numeric" },
+};
 
 const DELETE_WIDTH = 96;
 const DRAG_THRESHOLD = 10;
@@ -36,7 +44,7 @@ const DRAG_THRESHOLD = 10;
  * Ligne du tableau des séries : n° / poids / reps / coche, puis sous-lignes
  * dégressif et supersets. Swipe à gauche (ou tap sur le n°) pour « Supprimer ».
  */
-export default function SetRow({ group, status, checked, getValue, onChange, onBlur, onToggle, onDelete }: SetRowProps) {
+export default function SetRow({ group, status, checked, getValue, onChange, onBlur, onToggle, onDelete, valueField = "reps" }: SetRowProps) {
     const [offset, setOffset] = useState(0);
     const [dragging, setDragging] = useState(false);
     const start = useRef<{ x: number; y: number; base: number; active: boolean } | null>(null);
@@ -123,23 +131,23 @@ export default function SetRow({ group, status, checked, getValue, onChange, onB
                                         {cell.kind === "drop-sets" ? <ArrowDownWideNarrow size={16} /> : <Zap size={16} />}
                                     </span>
                                 )}
-                                {(["weight", "reps"] as const).map((field) => {
+                                {(["weight", main ? valueField : "reps"] as const).map((field) => {
                                     const inputId = `${cell.kind}-${cell.row.id}-${field}`;
                                     return (
                                         <label key={field} className="set-input" htmlFor={inputId}>
                                             <input
                                                 id={inputId}
                                                 className="set-input__field"
-                                                inputMode={field === "weight" ? "decimal" : "numeric"}
+                                                inputMode={FIELD_UI[field].inputMode}
                                                 maxLength={7}
                                                 autoComplete="off"
                                                 value={getValue(cell, field)}
                                                 readOnly={checked}
-                                                aria-label={`${name} ${group.setNumber} – ${field === "weight" ? "poids (kg)" : "répétitions"}`}
+                                                aria-label={`${name} ${group.setNumber} – ${FIELD_UI[field].aria}`}
                                                 onChange={(e) => onChange(cell, field, e.target.value)}
                                                 onBlur={() => onBlur(cell, field)}
                                             />
-                                            <span className="set-input__unit">{field === "weight" ? "kg" : "reps"}</span>
+                                            <span className="set-input__unit">{FIELD_UI[field].unit}</span>
                                         </label>
                                     );
                                 })}

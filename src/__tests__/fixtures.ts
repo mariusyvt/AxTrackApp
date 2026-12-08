@@ -21,6 +21,7 @@ export const makeExercise = (partial: Partial<Exercise> = {}): Exercise => ({
     id: 1,
     workout_id: 1,
     name: "Squat",
+    type: "reps",
     position: 0,
     drop_set_enabled: false,
     completed: false,
