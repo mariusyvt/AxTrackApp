@@ -145,6 +145,11 @@ input[type="radio"] {
   outline-offset: 2px;
 }
 
+// Les champs ont leur propre focus (bordure orange).
+input:focus-visible {
+  outline: none;
+}
+
 [hidden] {
   display: none !important;
 }

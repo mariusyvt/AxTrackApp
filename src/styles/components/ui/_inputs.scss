@@ -50,11 +50,6 @@
     min-width: 0;
     border-radius: inherit;
 
-    // Le focus est déjà visible sur le conteneur (bordure orange).
-    &:focus-visible {
-      outline: none;
-    }
-
     &--trailing {
       padding-right: 48px;
     }
