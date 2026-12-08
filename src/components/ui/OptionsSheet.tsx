@@ -1,6 +1,6 @@
 "use client";
 
-import { LucideIcon } from "lucide-react";
+import { Check, LucideIcon } from "lucide-react";
 import BottomSheet from "@/components/ui/BottomSheet";
 import IconBox from "@/components/ui/IconBox";
 
@@ -9,6 +9,8 @@ export interface SheetOption {
     icon: LucideIcon;
     onSelect: () => void;
     destructive?: boolean;
+    /** Option active (choix de tri…) : coche à droite. */
+    selected?: boolean;
 }
 
 interface OptionsSheetProps {
@@ -23,11 +25,12 @@ export default function OptionsSheet({ open, onClose, options, title = "Options"
     return (
         <BottomSheet open={open} onClose={onClose} title={title}>
             <div className="sheet__options">
-                {options.map(({ label, icon: Icon, onSelect, destructive }) => (
+                {options.map(({ label, icon: Icon, onSelect, destructive, selected }) => (
                     <button
                         key={label}
                         type="button"
-                        className={`sheet__option ${destructive ? "sheet__option--danger" : ""}`}
+                        className={`sheet__option ${destructive ? "sheet__option--danger" : ""} ${selected ? "sheet__option--selected" : ""}`}
+                        aria-pressed={selected}
                         onClick={() => {
                             onClose();
                             onSelect();
@@ -37,6 +40,7 @@ export default function OptionsSheet({ open, onClose, options, title = "Options"
                             <Icon />
                         </IconBox>
                         <span>{label}</span>
+                        {selected && <Check className="sheet__option-check" size={20} aria-hidden="true" />}
                     </button>
                 ))}
             </div>
