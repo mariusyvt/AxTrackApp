@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Lock, LogOut, Mail, MessageSquareMore, Trash, UserRound } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useFeedback } from "@/hooks/useFeedback";
-import { CGU_URL } from "@/utils/constants";
 import MenuItem from "@/components/ui/MenuItem";
 import ProfileHeader from "@/components/profile/ProfileHeader";
 
@@ -32,7 +31,7 @@ export default function ProfilePage() {
             </div>
 
             <div className="menu-group">
-                <MenuItem label="CGU, Politique de Confidentialité" icon={MessageSquareMore} href={CGU_URL} external />
+                <MenuItem label="CGU, Politique de Confidentialité" icon={MessageSquareMore} href="/profile/cgu" />
                 <MenuItem label="Nous contacter" icon={Mail} href="/profile/contact" />
             </div>
 

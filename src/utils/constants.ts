@@ -1,4 +1,3 @@
-export const CGU_URL = "https://mariusyvt.me/";
 
 /** Clés localStorage. */
 export const STORAGE_KEYS = {
