@@ -39,7 +39,7 @@ Helpers associés :
 
 | Écran | Route front | Endpoints |
 |---|---|---|
-| Connexion | `/signin` | `POST /auth/signin`, `POST /auth/resend-verification` (sur 403) |
+| Connexion | `/signin` | `POST /auth/signin`, `POST /auth/resend-verification` (sur 403), `POST /auth/two-factor/verify` `{ code, trust_device }` et `POST /auth/two-factor/resend` si `two_factor_required` |
 | Inscription | `/signup` | `POST /auth/signup` `{ email, password, first_name, last_name }` |
 | Mot de passe oublié | `/forgot-password` | `POST /auth/forgot-password` `{ email }` |
 | Réinitialisation | `/reset-password?token=` | `POST /auth/reset-password` `{ token, new_password }` |
@@ -55,7 +55,7 @@ Helpers associés :
 | Fin de séance | `/workouts/[id]/finish` | `GET /workouts/:id`, `POST /workouts/:id/sessions`, `PATCH /exercises/:id` `{ completed: false }` |
 | Profil (photo) | `/profile` | `PUT /users/me/avatar` (multipart, champ `image` : jpg, png, webp, gif, heic, 15 Mo max ; validé côté client par `validateAvatarFile`), `DELETE /users/me/avatar` |
 | Données personnelles | `/profile/informations` | `PATCH /users/me` `{ first_name?, last_name?, birth_date? }` |
-| Mot de passe | `/profile/password` | `POST /users/me/password` `{ current_password, new_password, revoke_other_sessions }` |
+| Mot de passe | `/profile/password` | `POST /users/me/password` (sans body) : envoie un lien `/reset-password?token=…` valable 1 h ; le nouveau mot de passe se définit via `POST /auth/reset-password`, qui révoque toutes les sessions |
 | Suppression du compte | `/profile/delete` | `DELETE /users/me`, puis déconnexion locale |
 
 L'email n'est pas modifiable par l'API : il est affiché en lecture seule.
@@ -155,7 +155,7 @@ Les types sont dans `src/types/`. Les champs restent en **snake_case**, comme l'
 | Fichier | Types |
 |---|---|
 | `api.types.ts` | `ApiResponse<T>`, `ApiError`, `FieldError` |
-| `user.types.ts` | `User`, `SignUpPayload`, `UpdateUserPayload`, `ChangePasswordPayload` |
+| `user.types.ts` | `User`, `SignUpPayload`, `UpdateUserPayload`, `AuthSessionResult`, `SignInResult` |
 | `workout.types.ts` | `DayOfWeek`, `Category`, `Workout`, `WorkoutSummary`, `WorkoutDetail`, `WorkoutPayload` |
 | `exercise.types.ts` | `Exercise`, `ExerciseSet`, `DropSet`, `SupersetSet`, `ExerciseSetting`, `CreateExercisePayload`, `PatchSetPayload`, `SetKind` |
 | `session.types.ts` | `WorkoutSessionPayload`, `WorkoutSessionRecord`, `ActiveSession` |

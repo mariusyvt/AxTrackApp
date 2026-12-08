@@ -12,6 +12,7 @@ import { useFeedback } from "@/hooks/useFeedback";
 import IconInput from "@/components/ui/IconInput";
 import PasswordInput from "@/components/ui/PasswordInput";
 import AuthHeader from "@/components/auth/AuthHeader";
+import TwoFactorForm from "@/components/auth/TwoFactorForm";
 
 function SignInForm() {
     const { login } = useAuth();
@@ -26,6 +27,7 @@ function SignInForm() {
     const [needsVerification, setNeedsVerification] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [resending, setResending] = useState(false);
+    const [twoFactorStep, setTwoFactorStep] = useState(false);
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
@@ -38,6 +40,12 @@ function SignInForm() {
         setSubmitting(true);
         try {
             const res = await signIn(email.trim(), password);
+            if (res.data.two_factor_required) {
+                setPassword("");
+                setTwoFactorStep(true);
+                setSubmitting(false);
+                return;
+            }
             await login(res.data.user);
         } catch (err) {
             const status = (err as ApiError).status;
@@ -64,6 +72,20 @@ function SignInForm() {
             setResending(false);
         }
     };
+
+    const handleTwoFactorCancel = (message?: string) => {
+        setTwoFactorStep(false);
+        setError(message ?? "");
+    };
+
+    if (twoFactorStep) {
+        return (
+            <div className="auth-page__container">
+                <AuthHeader title="Vérification" subtitle="Saisis le code reçu par email" />
+                <TwoFactorForm email={email.trim()} onSuccess={login} onCancel={handleTwoFactorCancel} />
+            </div>
+        );
+    }
 
     return (
         <div className="auth-page__container">

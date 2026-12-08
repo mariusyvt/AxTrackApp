@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 
 // Accessibles même connecté (liens reçus par email).
-const PUBLIC_AUTH_ROUTES = ["/verify-email", "/reset-password"];
+const PUBLIC_AUTH_ROUTES = ["/verify-email", "/reset-password", "/email-change"];
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
     const { isAuthenticated } = useAuth();

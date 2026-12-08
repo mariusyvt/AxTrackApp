@@ -1,6 +1,6 @@
 import { apiFetchJson } from "@/api/config/api.config";
 import { ApiResponse } from "@/types/api.types";
-import { ChangePasswordPayload, UpdateUserPayload, User } from "@/types/user.types";
+import { UpdateUserPayload, User } from "@/types/user.types";
 
 /** `null` si aucune session valide (pas de déconnexion globale déclenchée). */
 export const getMe = async (): Promise<User | null> => {
@@ -18,8 +18,13 @@ export const getMe = async (): Promise<User | null> => {
 export const updateMe = async (payload: UpdateUserPayload) =>
     apiFetchJson<ApiResponse<User>>("/users/me", { method: "PATCH", json: payload });
 
-export const changePassword = async (payload: ChangePasswordPayload) =>
-    apiFetchJson<ApiResponse<unknown>>("/users/me/password", { method: "POST", json: payload });
+/** Envoie un lien de modification du mot de passe à l'email du compte connecté. */
+export const requestPasswordChange = async () =>
+    apiFetchJson<ApiResponse<unknown>>("/users/me/password", { method: "POST" });
+
+/** Changement d'email en 2 étapes : lien vers l'adresse actuelle, puis vers la nouvelle. */
+export const requestEmailChange = async (email: string) =>
+    apiFetchJson<ApiResponse<unknown>>("/users/me/email", { method: "POST", json: { email } });
 
 export const deleteMe = async () => apiFetchJson<ApiResponse<unknown>>("/users/me", { method: "DELETE" });
 

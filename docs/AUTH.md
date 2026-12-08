@@ -8,6 +8,13 @@ L'authentification est gérée par l'API, avec **better-auth** (voir `docs/AUTH.
 - Toutes les requêtes passent par `apiFetch` (`src/api/config/api.config.ts`) avec `credentials: "include"`, ce qui envoie le cookie au navigateur à chaque appel.
 - Rien n'est écrit dans `localStorage` ni dans `sessionStorage` pour l'authentification. Le champ `token` renvoyé par signin est ignoré.
 
+## Double authentification (code email)
+
+- Sur un appareil non approuvé, `POST /auth/signin` renvoie `{ two_factor_required: true }` sans créer de session : l'API pose un cookie httpOnly `two_factor` (10 min) et envoie un code à 6 chiffres par email.
+- `/signin` affiche alors `TwoFactorForm` (`src/components/auth/TwoFactorForm.tsx`) : `POST /auth/two-factor/verify { code, trust_device }` crée la session ; `trust_device` (activé par défaut) évite le code pendant 30 jours sur cet appareil.
+- « Renvoyer le code » : `POST /auth/two-factor/resend` (l'ancien code devient invalide).
+- Un `401` sur ces routes (cookie `two_factor` expiré) ramène au formulaire email / mot de passe avec « La connexion a expiré, reconnecte-toi ».
+
 ## AuthContext
 
 `src/context/AuthContext.tsx`, consommé via `useAuth()` (`src/hooks/useAuth.ts`, qui lève une erreur hors du provider).

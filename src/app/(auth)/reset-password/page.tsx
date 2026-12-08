@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { resetPassword } from "@/api/services/auth.service";
 import { getErrorMessage } from "@/api/config/api.config";
+import { useAuth } from "@/hooks/useAuth";
 import { validatePassword } from "@/utils/validation.utils";
 import PasswordInput from "@/components/ui/PasswordInput";
 import AuthHeader from "@/components/auth/AuthHeader";
 
 function ResetPasswordForm() {
     const token = useSearchParams().get("token") ?? "";
+    const { isAuthenticated, logout } = useAuth();
     const [password, setPassword] = useState("");
     const [confirm, setConfirm] = useState("");
     const [error, setError] = useState("");
@@ -27,6 +29,8 @@ function ResetPasswordForm() {
         setSubmitting(true);
         try {
             await resetPassword(token, password);
+            // Le reset révoque toutes les sessions : on vide l'état local et on part sur /signin.
+            if (isAuthenticated) return await logout();
             setDone(true);
         } catch (err) {
             setError(getErrorMessage(err, "Le lien est invalide ou a expiré"));

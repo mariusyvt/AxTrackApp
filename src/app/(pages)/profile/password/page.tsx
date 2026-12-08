@@ -1,52 +1,29 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
-import { changePassword } from "@/api/services/user.service";
-import { getErrorMessage, getFieldError } from "@/api/config/api.config";
-import { useFeedback } from "@/hooks/useFeedback";
-import { validatePassword } from "@/utils/validation.utils";
+import { requestPasswordChange } from "@/api/services/user.service";
+import { getErrorMessage } from "@/api/config/api.config";
+import { useAuth } from "@/hooks/useAuth";
 import PageHeader from "@/components/ui/PageHeader";
 import Section from "@/components/ui/Section";
-import Switch from "@/components/ui/Switch";
 import StickyFooter from "@/components/ui/StickyFooter";
-import PasswordInput from "@/components/ui/PasswordInput";
-
-type Field = "current" | "next" | "confirm";
 
 export default function ChangePasswordPage() {
-    const router = useRouter();
-    const { toast } = useFeedback();
-    const [current, setCurrent] = useState("");
-    const [next, setNext] = useState("");
-    const [confirm, setConfirm] = useState("");
-    const [revokeOthers, setRevokeOthers] = useState(true);
-    const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
+    const { user } = useAuth();
+    const [sent, setSent] = useState(false);
     const [formError, setFormError] = useState("");
     const [submitting, setSubmitting] = useState(false);
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
         setFormError("");
-        const nextErrors: Partial<Record<Field, string>> = {};
-        if (!current) nextErrors.current = "Le mot de passe actuel est requis";
-        const passwordError = validatePassword(next);
-        if (passwordError) nextErrors.next = passwordError;
-        else if (next === current) nextErrors.next = "Le nouveau mot de passe doit être différent de l'actuel";
-        if (next !== confirm) nextErrors.confirm = "Les mots de passe ne correspondent pas";
-        setErrors(nextErrors);
-        if (Object.keys(nextErrors).length > 0) return;
-
         setSubmitting(true);
         try {
-            await changePassword({ current_password: current, new_password: next, revoke_other_sessions: revokeOthers });
-            toast("Mot de passe modifié");
-            router.replace("/profile");
+            await requestPasswordChange();
+            setSent(true);
         } catch (err) {
-            const currentError = getFieldError(err, "current_password");
-            const nextError = getFieldError(err, "new_password");
-            setErrors({ current: currentError, next: nextError });
-            if (!currentError && !nextError) setFormError(getErrorMessage(err, "Impossible de modifier le mot de passe"));
+            setFormError(getErrorMessage(err, "Impossible d'envoyer le lien"));
+        } finally {
             setSubmitting(false);
         }
     };
@@ -56,51 +33,24 @@ export default function ChangePasswordPage() {
             <PageHeader title="Mot de passe" backHref="/profile" />
 
             <form className="page-form" onSubmit={handleSubmit} noValidate>
-                <Section title="Mot de passe actuel">
-                    <div className="card card--padded">
-                        <PasswordInput
-                            id="current_password"
-                            label="Mot de passe actuel"
-                            placeholder="••••••••"
-                            autoComplete="current-password"
-                            value={current}
-                            error={errors.current}
-                            onChange={(e) => setCurrent(e.target.value)}
-                        />
+                <Section title="Modifier le mot de passe">
+                    <div className="card card--padded text-block">
+                        <p>Pour ta sécurité, on t&apos;envoie un lien de modification à l&apos;adresse :</p>
+                        <p>
+                            <strong>{user?.email}</strong>
+                        </p>
+                        <p>
+                            Le lien est valable 1 heure. Une fois ton mot de passe changé, tous tes appareils seront
+                            déconnectés.
+                        </p>
                     </div>
                 </Section>
 
-                <Section title="Nouveau mot de passe">
-                    <div className="card card--padded form-stack">
-                        <PasswordInput
-                            id="new_password"
-                            label="Nouveau mot de passe"
-                            placeholder="••••••••"
-                            autoComplete="new-password"
-                            value={next}
-                            error={errors.next}
-                            onChange={(e) => setNext(e.target.value)}
-                        />
-                        <PasswordInput
-                            id="confirm_password"
-                            label="Confirmer le mot de passe"
-                            placeholder="••••••••"
-                            autoComplete="new-password"
-                            value={confirm}
-                            error={errors.confirm}
-                            onChange={(e) => setConfirm(e.target.value)}
-                        />
-                    </div>
-                </Section>
-
-                <div className="option-card">
-                    <div className="option-card__head">
-                        <label className="option-card__text" htmlFor="revoke_others">
-                            <span className="option-card__title">Déconnecter mes autres appareils</span>
-                        </label>
-                        <Switch id="revoke_others" label="Déconnecter mes autres appareils" checked={revokeOthers} onChange={setRevokeOthers} />
-                    </div>
-                </div>
+                {sent && (
+                    <p className="form-success" role="status">
+                        Email envoyé. Ouvre le lien reçu pour choisir ton nouveau mot de passe.
+                    </p>
+                )}
 
                 {formError && (
                     <p className="form-error" role="alert">
@@ -110,7 +60,7 @@ export default function ChangePasswordPage() {
 
                 <StickyFooter>
                     <button type="submit" className="btn btn--primary" disabled={submitting}>
-                        {submitting ? "Enregistrement…" : "Enregistrer"}
+                        {submitting ? "Envoi…" : sent ? "Renvoyer le lien" : "Recevoir le lien par email"}
                     </button>
                 </StickyFooter>
             </form>

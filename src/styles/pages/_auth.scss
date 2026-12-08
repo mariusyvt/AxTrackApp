@@ -100,4 +100,18 @@
   &__submit {
     margin-top: $spacing-2;
   }
+
+  &__trust {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $spacing-3;
+    font-size: $text-sm;
+    color: $muted;
+  }
+
+  &__back {
+    align-self: center;
+    margin-top: 0;
+  }
 }

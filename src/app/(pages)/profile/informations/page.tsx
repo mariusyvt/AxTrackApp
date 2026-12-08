@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import { updateMe } from "@/api/services/user.service";
 import { getErrorMessage } from "@/api/config/api.config";
 import { useAuth } from "@/hooks/useAuth";
@@ -91,7 +92,7 @@ function InformationsForm({ user }: { user: User }) {
 
             <Section title="Connexion">
                 <div className="card card--padded">
-                    <Field label="Email" htmlFor="email">
+                    <Field label="Email" htmlFor="email" hint={<Link href="/profile/email">Modifier l&apos;email</Link>}>
                         <input id="email" className="text-input" value={user.email} disabled readOnly />
                     </Field>
                 </div>

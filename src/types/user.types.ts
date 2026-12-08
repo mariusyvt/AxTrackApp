@@ -25,13 +25,12 @@ export interface UpdateUserPayload {
     birth_date?: string | null;
 }
 
-export interface ChangePasswordPayload {
-    current_password: string;
-    new_password: string;
-    revoke_other_sessions: boolean;
-}
-
-export interface SignInResult {
+export interface AuthSessionResult {
     token: string;
     user: User;
 }
+
+/** Sans appareil de confiance, l'API envoie un code par email et aucune session n'est encore créée. */
+export type SignInResult =
+    | { two_factor_required: true }
+    | ({ two_factor_required: false } & AuthSessionResult);
