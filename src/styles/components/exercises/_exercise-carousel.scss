@@ -14,6 +14,22 @@
   display: flex;
   flex-direction: column;
 
+  // iOS 26+ ignore theme-color : il teinte la barre de statut (et son flou) d'après
+  // l'élément fixe collé en haut de l'écran. 12px minimum pour être détecté,
+  // sans recouvrir la barre d'outils. Masqué une fois l'en-tête sorti de l'écran.
+  &__status-bar {
+    position: fixed;
+    inset: 0 0 auto;
+    height: calc(12px + #{$safe-top});
+    background: $secondary;
+    z-index: $z-sticky;
+    pointer-events: none;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
   &__actions {
     display: flex;
     align-items: center;

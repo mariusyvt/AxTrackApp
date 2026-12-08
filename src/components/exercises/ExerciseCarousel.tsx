@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useRef, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { Timer } from "lucide-react";
 import { ExerciseSetting } from "@/types/exercise.types";
 import { formatDateTime, formatDuration } from "@/utils/format.utils";
@@ -25,11 +25,37 @@ function ElapsedTime() {
 }
 
 const PAGES = ["Informations", "Réglages"];
+/** Même valeur que `$secondary` (variables.scss). */
+const THEME_COLOR = "#FF3400";
 
 /** En-tête orange à 2 pages : infos de l'exercice puis réglages machine. */
 export default function ExerciseCarousel({ name, updatedAt, settings, toolbar, showTimer }: ExerciseCarouselProps) {
+    const sectionRef = useRef<HTMLElement>(null);
     const trackRef = useRef<HTMLDivElement>(null);
     const [page, setPage] = useState(0);
+    const [headerVisible, setHeaderVisible] = useState(true);
+
+    // La bande orange de la barre de statut disparaît quand l'en-tête est passé dessous.
+    useEffect(() => {
+        const el = sectionRef.current;
+        if (!el) return;
+        const observer = new IntersectionObserver(([entry]) => setHeaderVisible(entry.isIntersecting), {
+            rootMargin: "-12px 0px 0px 0px",
+        });
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
+    // theme-color orange tant que l'en-tête est affiché (Android, iOS < 26).
+    useEffect(() => {
+        const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+        if (!meta) return;
+        const previous = meta.content;
+        meta.content = THEME_COLOR;
+        return () => {
+            meta.content = previous;
+        };
+    }, []);
 
     const visibleSettings = settings.filter((s) => s.enabled && settingValue(s) !== null && settingValue(s) !== "");
 
@@ -44,7 +70,8 @@ export default function ExerciseCarousel({ name, updatedAt, settings, toolbar, s
     };
 
     return (
-        <section className="exercise-carousel" aria-roledescription="carrousel" aria-label="Informations de l'exercice">
+        <section ref={sectionRef} className="exercise-carousel" aria-roledescription="carrousel" aria-label="Informations de l'exercice">
+            <div className="exercise-carousel__status-bar" aria-hidden="true" hidden={!headerVisible} />
             <div className="exercise-carousel__toolbar">{toolbar}</div>
 
             <div className="exercise-carousel__track no-scrollbar" ref={trackRef} onScroll={onScroll}>

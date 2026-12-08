@@ -32,7 +32,9 @@ export const metadata: Metadata = {
     appleWebApp: {
         capable: true,
         title: "AxTrack",
-        statusBarStyle: "black-translucent",
+        // Pas "black-translucent" : depuis iOS 26 il ajoute un flou système sous la barre de statut.
+        // "default" rend la barre opaque, teintée par theme-color.
+        statusBarStyle: "default",
     },
     formatDetection: { telephone: false },
     icons: {

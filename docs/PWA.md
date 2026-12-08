@@ -15,7 +15,7 @@
 
 Il est référencé par la `metadata` de `src/app/layout.tsx`, qui définit aussi :
 
-- `appleWebApp` : `capable`, `statusBarStyle: "black-translucent"`, titre AxTrack ;
+- `appleWebApp` : `capable`, `statusBarStyle: "default"` (pas `black-translucent` : flou système sous la barre de statut depuis iOS 26 ; la barre est teintée par `theme-color` avant iOS 26, puis par l'élément fixe collé en haut d'écran — cf. `.exercise-carousel__status-bar`, qui la rend orange sur le détail d'exercice), titre AxTrack ;
 - les icônes (favicon, apple-touch-icon) ;
 - le `viewport` : `viewportFit: "cover"`, `themeColor: "#1A1A1A"`, `colorScheme: "dark"`. Le zoom n'est pas bloqué, pour l'accessibilité ; le zoom au focus est évité par des inputs d'au moins 16 px.
 

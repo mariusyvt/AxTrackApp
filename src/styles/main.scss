@@ -61,7 +61,7 @@ body {
   line-height: 1.35;
 }
 
-// Bandeau sous la barre de statut iOS (statusBarStyle: black-translucent).
+// Bandeau sous la barre de statut quand le contenu passe dessous (safe-area-inset-top > 0).
 body::before {
   content: "";
   position: fixed;
