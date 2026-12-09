@@ -75,6 +75,10 @@
       gap: 6px;
       font-size: $text-xs;
     }
+
+    > .stepper {
+      align-self: center;
+    }
   }
 
   &__row {
@@ -145,4 +149,37 @@
     color: $muted;
     background: $card-raised;
   }
+}
+
+// Création d'exercice par étapes : progression et actions du pied.
+.form-steps {
+  display: flex;
+  gap: $spacing-1;
+  margin-bottom: $spacing-6;
+
+  &__item {
+    flex: 1;
+    height: 4px;
+    border-radius: $radius-full;
+    background: $border-strong;
+    transition: background $transition;
+
+    &--done {
+      background: $secondary;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: $spacing-2;
+
+    .btn--primary {
+      flex: 1;
+    }
+  }
+}
+
+// Case seule (repos) : pleine largeur plutôt qu'un tiers isolé.
+.metric-grid--full {
+  grid-template-columns: minmax(0, 1fr);
 }

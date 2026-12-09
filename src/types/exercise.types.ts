@@ -43,6 +43,8 @@ export interface Exercise extends Timestamps {
     position: number;
     drop_set_enabled: boolean;
     completed: boolean;
+    /** Temps de repos entre les séries (secondes) ; `null` = pas de minuteur. */
+    rest_seconds: number | null;
     sets: ExerciseSet[];
     drop_sets: DropSet[];
     supersets: SupersetSet[];
@@ -77,6 +79,7 @@ export type CreateSettingPayload =
 export interface CreateExercisePayload {
     name: string;
     type: ExerciseType;
+    rest_seconds?: number;
     sets: WorkingSetBlock;
     drop_sets?: SetBlock;
     supersets?: SupersetBlock[];
@@ -88,6 +91,8 @@ export interface PatchExercisePayload {
     position?: number;
     drop_set_enabled?: boolean;
     completed?: boolean;
+    /** `null` retire le temps de repos. */
+    rest_seconds?: number | null;
 }
 
 export interface PatchSetPayload {

@@ -117,4 +117,18 @@ describe("buildExerciseEditPlan", () => {
         form.name = "  ";
         expect(buildExerciseEditPlan(ex, form).error).toBeDefined();
     });
+
+    it("ajoute, modifie et retire le temps de repos", () => {
+        const ex = makeExercise({ rest_seconds: 120 });
+        const form = exerciseToForm(ex);
+        expect(form.rest).toBe("2:00");
+
+        form.rest = "3:00";
+        expect(buildExerciseEditPlan(ex, form).ops).toEqual([{ type: "patch-exercise", payload: { rest_seconds: 180 } }]);
+
+        form.rest = "";
+        expect(buildExerciseEditPlan(ex, form).ops).toEqual([{ type: "patch-exercise", payload: { rest_seconds: null } }]);
+
+        expect(exerciseToForm(makeExercise()).rest).toBe("");
+    });
 });

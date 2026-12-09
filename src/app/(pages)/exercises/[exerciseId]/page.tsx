@@ -34,6 +34,7 @@ import { writeCheckedSets } from "@/utils/storage.utils";
 import { hapticTap } from "@/utils/haptics.utils";
 import SetRow, { SetCell, SetField, SetStatus } from "@/components/exercises/SetRow";
 import ExerciseCarousel from "@/components/exercises/ExerciseCarousel";
+import RestTimer from "@/components/exercises/RestTimer";
 import HeaderAvatar from "@/components/profile/HeaderAvatar";
 import PageHeader from "@/components/ui/PageHeader";
 import Section from "@/components/ui/Section";
@@ -290,6 +291,8 @@ export default function ExerciseDetailPage() {
             />
 
             <div className="page-shell exercise-detail__body">
+                {exercise.rest_seconds ? <RestTimer durationSeconds={exercise.rest_seconds} /> : null}
+
                 <Section title="Séries" aside={`${doneCount}/${groups.length}`}>
                     <div className="set-table" aria-busy={busy}>
                         <div className="set-table__head" aria-hidden="true">

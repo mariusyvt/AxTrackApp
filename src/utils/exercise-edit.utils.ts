@@ -13,6 +13,7 @@ import {
     ExerciseFormState,
     GRIP_SETTING_NAME,
     MACHINE_SETTINGS,
+    parseRestInput,
     SupersetDraft,
     validateSupersets,
 } from "@/utils/exercise-form.utils";
@@ -49,6 +50,7 @@ export const exerciseToForm = (exercise: Exercise): ExerciseFormState => {
     form.name = exercise.name;
     form.type = exercise.type ?? "reps";
     form.duration = firstSet && form.type === "duration" ? formatSetDuration(firstSet.duration_seconds) : "";
+    form.rest = exercise.rest_seconds ? formatSetDuration(exercise.rest_seconds) : "";
     form.sets = String(exercise.sets.length);
     form.weight = firstSet ? formatWeight(firstSet.weight) : "";
     form.reps = firstSet ? String(firstSet.reps) : "";
@@ -98,11 +100,17 @@ export const buildExerciseEditPlan = (exercise: Exercise, form: ExerciseFormStat
     const initial = exerciseToForm(exercise);
     const setCount = Math.max(exercise.sets.length, 1);
 
-    // Nom
+    // Nom et temps de repos (un seul PATCH de l'exercice)
     const name = form.name.trim();
     if (!name) return { error: "Veuillez entrer un nom d'exercice" };
     if (name.length > 100) return { error: "Le nom de l'exercice doit faire 100 caractères maximum" };
-    if (name !== exercise.name) ops.push({ type: "patch-exercise", payload: { name } });
+    const rest = parseRestInput(form.rest);
+    if (rest.error !== undefined) return { error: rest.error };
+    const exercisePatch: PatchExercisePayload = {
+        ...(name !== exercise.name ? { name } : {}),
+        ...(rest.value !== (exercise.rest_seconds ?? null) ? { rest_seconds: rest.value } : {}),
+    };
+    if (Object.keys(exercisePatch).length) ops.push({ type: "patch-exercise", payload: exercisePatch });
 
     // Dégressif
     if (form.dropEnabled) {

@@ -4,6 +4,7 @@ import {
     canSubmitExerciseForm,
     createEmptyExerciseForm,
     ExerciseFormState,
+    parseRestInput,
     validateSupersets,
 } from "@/utils/exercise-form.utils";
 
@@ -132,5 +133,23 @@ describe("validateSupersets", () => {
         const six = Array.from({ length: 6 }, (_, i) => ({ name: `S${i}`, weight: "1", reps: "1" }));
         expect(validateSupersets(six)).toMatch(/5 supersets maximum/);
         expect(validateSupersets(six.slice(0, 5))).toBeNull();
+    });
+});
+
+describe("temps de repos", () => {
+    it("parseRestInput : vide = pas de repos, m:ss en secondes, limites", () => {
+        expect(parseRestInput("")).toEqual({ value: null });
+        expect(parseRestInput("3:00")).toEqual({ value: 180 });
+        expect(parseRestInput("0:45")).toEqual({ value: 45 });
+        expect(parseRestInput("0:00")).toHaveProperty("error");
+        expect(parseRestInput("61:00")).toHaveProperty("error");
+    });
+
+    it("ajoute rest_seconds au payload seulement s'il est renseigné", () => {
+        expect(buildExercisePayload(form({ rest: "1:30" }))).toEqual({
+            payload: { name: "Squat", type: "reps", rest_seconds: 90, sets: { count: 4, weight: 100, reps: 8 } },
+        });
+        expect(buildExercisePayload(form()).payload).not.toHaveProperty("rest_seconds");
+        expect(buildExercisePayload(form({ rest: "0:00" }))).toHaveProperty("error");
     });
 });

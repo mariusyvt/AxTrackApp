@@ -13,6 +13,18 @@ export const MACHINE_SETTINGS = [
 export const GRIP_SETTING_NAME = "Réglage Prise";
 export const MAX_SUPERSETS = 5;
 export const MAX_SET_COUNT = 50;
+/** Temps de repos : 60:00 maximum (limite de l'API). */
+export const MAX_REST_SECONDS = 3600;
+
+/** Saisie `m:ss` du temps de repos → secondes ; `null` si vide (pas de minuteur), message si invalide. */
+export const parseRestInput = (raw: string): { value: number | null; error?: undefined } | { value?: undefined; error: string } => {
+    if (!raw.trim()) return { value: null };
+    const seconds = parseDurationInput(raw);
+    if (seconds === null || seconds < 1 || seconds > MAX_REST_SECONDS) {
+        return { error: "Temps de repos invalide (0:01 à 60:00)" };
+    }
+    return { value: seconds };
+};
 
 export interface SupersetDraft {
     name: string;
@@ -36,6 +48,8 @@ export interface ExerciseFormState {
     reps: string;
     /** Exercice `duration` : saisie `m:ss`. */
     duration: string;
+    /** Temps de repos entre les séries, saisie `m:ss` (vide = pas de minuteur). */
+    rest: string;
     dropEnabled: boolean;
     dropWeight: string;
     dropReps: string;
@@ -52,6 +66,7 @@ export const createEmptyExerciseForm = (): ExerciseFormState => ({
     weight: "",
     reps: "",
     duration: "",
+    rest: "",
     dropEnabled: false,
     dropWeight: "",
     dropReps: "",
@@ -132,6 +147,10 @@ export const buildExercisePayload = (form: ExerciseFormState): BuildExerciseResu
         return { error: `Le nombre de sets doit être compris entre 1 et ${MAX_SET_COUNT}` };
     }
 
+    const rest = parseRestInput(form.rest);
+    if (rest.error !== undefined) return { error: rest.error };
+    const restField = rest.value !== null ? { rest_seconds: rest.value } : {};
+
     if (form.type === "duration") {
         const weight = form.weight.trim() ? parseWeightField(form.weight, "Exercice") : 0;
         if (typeof weight === "string") return { error: weight };
@@ -140,7 +159,13 @@ export const buildExercisePayload = (form: ExerciseFormState): BuildExerciseResu
         const gripError = validateGrip(form);
         if (gripError) return { error: gripError };
         return {
-            payload: { name, type: "duration", sets: { count, weight, duration_seconds: duration }, ...buildSettings(form) },
+            payload: {
+                name,
+                type: "duration",
+                ...restField,
+                sets: { count, weight, duration_seconds: duration },
+                ...buildSettings(form),
+            },
         };
     }
 
@@ -149,7 +174,7 @@ export const buildExercisePayload = (form: ExerciseFormState): BuildExerciseResu
     const reps = parseRepsField(form.reps, "Exercice");
     if (typeof reps === "string") return { error: reps };
 
-    const payload: CreateExercisePayload = { name, type: "reps", sets: { count, weight, reps } };
+    const payload: CreateExercisePayload = { name, type: "reps", ...restField, sets: { count, weight, reps } };
 
     if (form.dropEnabled) {
         if (!form.dropWeight.trim() || !form.dropReps.trim()) {
