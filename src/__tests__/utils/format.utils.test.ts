@@ -3,6 +3,7 @@ import {
     formatBirthDate,
     formatDate,
     formatDateTime,
+    toLocalIsoDate,
     formatDuration,
     formatSetDuration,
     formatWeight,
@@ -113,5 +114,12 @@ describe("entiers", () => {
         expect(sanitizeIntInput("1a2b3")).toBe("123");
         expect(sanitizeIntInput("123456")).toBe("1234");
         expect(sanitizeIntInput("123", 2)).toBe("12");
+    });
+});
+
+describe("toLocalIsoDate", () => {
+    it("utilise la date locale, pas la date UTC", () => {
+        expect(toLocalIsoDate(new Date(2025, 0, 5, 0, 30))).toBe("2025-01-05");
+        expect(toLocalIsoDate(new Date(2025, 11, 31, 23, 59))).toBe("2025-12-31");
     });
 });

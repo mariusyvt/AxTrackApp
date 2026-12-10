@@ -8,6 +8,11 @@ import { getErrorMessage } from "@/api/config/api.config";
 // Données de référence : chargées une fois par session.
 let cache: Category[] | null = null;
 
+/** Vide le cache (déconnexion). */
+export const invalidateCategoriesCache = () => {
+    cache = null;
+};
+
 export const useCategories = () => {
     const [categories, setCategories] = useState<Category[]>(cache ?? []);
     const [loading, setLoading] = useState(!cache);

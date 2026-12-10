@@ -1,10 +1,10 @@
 "use client";
 
-import { FormEvent, ReactNode, useState } from "react";
+import { FormEvent, ReactNode, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDownWideNarrow, ArrowLeft, Armchair, Cable, MoveVertical, Pencil, RectangleHorizontal, Shield, X, Zap } from "lucide-react";
-import { createExercise } from "@/api/services/exercise.service";
-import { runExerciseEditPlan } from "@/api/services/exercise-edit.service";
+import { createExercise, getExercise } from "@/api/services/exercise.service";
+import { ExerciseEditPlanError, runExerciseEditPlan } from "@/api/services/exercise-edit.service";
 import { Exercise, ExerciseType } from "@/types/exercise.types";
 import { buildExerciseEditPlan, exerciseToForm } from "@/utils/exercise-edit.utils";
 import { getErrorMessage } from "@/api/config/api.config";
@@ -58,13 +58,17 @@ interface ExerciseFormProps {
     exercise?: Exercise;
 }
 
-export default function ExerciseForm({ workoutId, exercise }: ExerciseFormProps) {
+export default function ExerciseForm({ workoutId, exercise: initialExercise }: ExerciseFormProps) {
     const router = useRouter();
     const { alert, toast } = useFeedback();
+    /** Référence du calcul des modifications : rechargée depuis l'API après un échec partiel. */
+    const [exercise, setExercise] = useState(initialExercise);
     const [form, setForm] = useState<ExerciseFormState>(() => (exercise ? exerciseToForm(exercise) : createEmptyExerciseForm()));
     /** `null` = fermé, `-1` = ajout, sinon index du superset édité. */
     const [supersetIndex, setSupersetIndex] = useState<number | null>(null);
     const [submitting, setSubmitting] = useState(false);
+    // Verrou synchrone : `submitting` n'est à jour qu'au rendu suivant (double appui rapide).
+    const submittingRef = useRef(false);
     const [step, setStep] = useState<ExerciseStep>("identity");
 
     const isEdit = exercise !== undefined;
@@ -108,12 +112,15 @@ export default function ExerciseForm({ workoutId, exercise }: ExerciseFormProps)
         const result = buildExercisePayload(form);
         if (result.error !== undefined) return alert(result.error, "Erreur");
 
+        if (submittingRef.current) return;
+        submittingRef.current = true;
         setSubmitting(true);
         try {
             await createExercise(workoutId, result.payload);
             toast("Exercice créé");
             router.replace(backHref);
         } catch (err) {
+            submittingRef.current = false;
             setSubmitting(false);
             alert(getErrorMessage(err, "Impossible de créer l'exercice"), "Erreur");
         }
@@ -124,14 +131,29 @@ export default function ExerciseForm({ workoutId, exercise }: ExerciseFormProps)
         if (plan.error !== undefined) return alert(plan.error, "Erreur");
         if (plan.ops.length === 0) return router.replace(backHref);
 
+        if (submittingRef.current) return;
+        submittingRef.current = true;
         setSubmitting(true);
         try {
             await runExerciseEditPlan(current.id, plan.ops);
             toast("Exercice modifié");
             router.replace(backHref);
         } catch (err) {
+            let message = getErrorMessage(err, "Impossible de modifier l'exercice");
+            // Une partie des modifications est déjà enregistrée : on repart de l'état serveur pour ne pas les rejouer.
+            if (err instanceof ExerciseEditPlanError && err.applied > 0) {
+                try {
+                    const fresh = (await getExercise(current.id)).data;
+                    setExercise(fresh);
+                    setForm(exerciseToForm(fresh));
+                    message += " Certaines modifications ont déjà été enregistrées : le formulaire a été rechargé.";
+                } catch {
+                    message += " Certaines modifications ont déjà été enregistrées. Rechargez la page avant de réessayer.";
+                }
+            }
+            submittingRef.current = false;
             setSubmitting(false);
-            alert(getErrorMessage(err, "Impossible de modifier l'exercice"), "Erreur");
+            alert(message, "Erreur");
         }
     };
 

@@ -11,8 +11,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import Section from "@/components/ui/Section";
 import Field from "@/components/ui/Field";
 import StickyFooter from "@/components/ui/StickyFooter";
-
-const today = () => new Date().toISOString().slice(0, 10);
+import { toLocalIsoDate } from "@/utils/format.utils";
 
 function InformationsForm({ user }: { user: User }) {
     const { setUser } = useAuth();
@@ -33,7 +32,7 @@ function InformationsForm({ user }: { user: User }) {
         if (!dirty || saving) return;
         if (!lastName.trim()) return alert("Le champ « Nom » ne peut pas être vide", "Erreur");
         if (!firstName.trim()) return alert("Le champ « Prénom » ne peut pas être vide", "Erreur");
-        if (birthDate && birthDate > today()) return alert("La date de naissance ne peut pas être dans le futur", "Erreur");
+        if (birthDate && birthDate > toLocalIsoDate()) return alert("La date de naissance ne peut pas être dans le futur", "Erreur");
 
         setSaving(true);
         try {
@@ -82,7 +81,7 @@ function InformationsForm({ user }: { user: User }) {
                             type="date"
                             className="text-input"
                             value={birthDate}
-                            max={today()}
+                            max={toLocalIsoDate()}
                             autoComplete="bday"
                             onChange={(e) => setBirthDate(e.target.value)}
                         />

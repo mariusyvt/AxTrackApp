@@ -1,11 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronRight, Timer } from "lucide-react";
 import { useWorkouts } from "@/hooks/useWorkouts";
 import { useWeekStats } from "@/hooks/useWeekStats";
 import { useElapsed, useWorkoutSession } from "@/hooks/useWorkoutSession";
+import { useFeedback } from "@/hooks/useFeedback";
 import { DayOfWeek } from "@/types/workout.types";
 import { dateToDay } from "@/utils/days.utils";
 import { formatDuration } from "@/utils/format.utils";
@@ -36,6 +38,23 @@ function RunningSession({ workoutId, name }: { workoutId: number; name: string }
     );
 }
 
+/** Retour du lien de vérification d'email (`/?verified=true`) : confirmation puis nettoyage de l'URL. */
+function VerifiedEmailToast() {
+    const verified = useSearchParams().get("verified") === "true";
+    const router = useRouter();
+    const { toast } = useFeedback();
+    const shown = useRef(false);
+
+    useEffect(() => {
+        if (!verified || shown.current) return;
+        shown.current = true;
+        toast("Ton email a été vérifié, bienvenue sur AxTrack !");
+        router.replace("/");
+    }, [verified, router, toast]);
+
+    return null;
+}
+
 export default function HomePage() {
     const { workouts, loading } = useWorkouts();
     const { session } = useWorkoutSession();
@@ -53,6 +72,9 @@ export default function HomePage() {
     return (
         <main className="page-shell home-page">
             <PageHeader root title="Accueil" />
+            <Suspense fallback={null}>
+                <VerifiedEmailToast />
+            </Suspense>
 
             <div className="card">
                 <WeekDays plannedDays={plannedDays} />

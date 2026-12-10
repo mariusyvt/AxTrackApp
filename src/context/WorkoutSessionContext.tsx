@@ -4,6 +4,7 @@ import { createContext, ReactNode, useCallback, useEffect, useMemo, useState } f
 import { ActiveSession } from "@/types/session.types";
 import { readJson, removeKey, writeJson } from "@/utils/storage.utils";
 import { STORAGE_KEYS } from "@/utils/constants";
+import { useAuth } from "@/hooks/useAuth";
 
 export interface WorkoutSessionContextType {
     /** Séance en cours (persistée en localStorage : survit au rechargement / à la fermeture de la PWA). */
@@ -32,12 +33,15 @@ export const computeElapsed = (session: ActiveSession | null, now: number): numb
     session ? Math.max(0, Math.floor(((session.endedAt ?? now) - session.startedAt) / 1000)) : 0;
 
 export const WorkoutSessionProvider = ({ children }: { children: ReactNode }) => {
+    const userId = useAuth().user?.id ?? null;
     const [session, setSession] = useState<ActiveSession | null>(null);
     const [now, setNow] = useState(() => Date.now());
 
+    // Relu à chaque changement d'utilisateur : à la déconnexion (ou sur 401) la séance en mémoire est oubliée
+    // sans être réécrite (le localStorage est vidé par l'AuthContext).
     useEffect(() => {
-        setSession(readJson<ActiveSession>(STORAGE_KEYS.activeSession));
-    }, []);
+        setSession(userId ? readJson<ActiveSession>(STORAGE_KEYS.activeSession) : null);
+    }, [userId]);
 
     // Un seul intervalle pour toute l'application, actif seulement pendant une séance non figée.
     useEffect(() => {

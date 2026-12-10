@@ -56,6 +56,46 @@ describe("buildExerciseEditPlan", () => {
         ]);
     });
 
+    it("échange deux noms de supersets via un nom temporaire (sans tenir compte de la casse)", () => {
+        const ex = makeExercise({
+            sets: [row(1, 100, 8)],
+            supersets: [supersetRow("Fentes", 1, 20, 12), supersetRow("Pompes", 1, 0, 15)],
+        });
+        const [fentes, pompes] = ex.supersets;
+        const form = exerciseToForm(ex);
+        form.supersets[0].name = "pompes";
+        form.supersets[1].name = "Fentes";
+        const { ops } = buildExerciseEditPlan(ex, form);
+        expect(ops).toEqual([
+            { type: "patch-row", kind: "supersets", rowId: fentes.id, payload: { name: `__axtrack_tmp_${fentes.id}` } },
+            { type: "patch-row", kind: "supersets", rowId: pompes.id, payload: { name: `__axtrack_tmp_${pompes.id}` } },
+            { type: "patch-row", kind: "supersets", rowId: fentes.id, payload: { name: "pompes" } },
+            { type: "patch-row", kind: "supersets", rowId: pompes.id, payload: { name: "Fentes" } },
+        ]);
+    });
+
+    it("renomme en chaîne sans conflit et change la casse directement", () => {
+        const ex = makeExercise({
+            sets: [row(1, 100, 8)],
+            supersets: [supersetRow("A", 1, 20, 12), supersetRow("B", 1, 0, 15)],
+        });
+        const [a, b] = ex.supersets;
+        const form = exerciseToForm(ex);
+        form.supersets[0].name = "B";
+        form.supersets[1].name = "C";
+        expect(buildExerciseEditPlan(ex, form).ops).toEqual([
+            { type: "patch-row", kind: "supersets", rowId: a.id, payload: { name: `__axtrack_tmp_${a.id}` } },
+            { type: "patch-row", kind: "supersets", rowId: b.id, payload: { name: "C" } },
+            { type: "patch-row", kind: "supersets", rowId: a.id, payload: { name: "B" } },
+        ]);
+
+        const caseOnly = exerciseToForm(ex);
+        caseOnly.supersets[0].name = "a";
+        expect(buildExerciseEditPlan(ex, caseOnly).ops).toEqual([
+            { type: "patch-row", kind: "supersets", rowId: a.id, payload: { name: "a" } },
+        ]);
+    });
+
     it("désactive le dégressif en supprimant les drop sets", () => {
         const ex = base();
         const form = exerciseToForm(ex);

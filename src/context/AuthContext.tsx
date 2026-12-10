@@ -9,6 +9,8 @@ import { User } from "@/types/user.types";
 import { clearAllCheckedSets, removeKey } from "@/utils/storage.utils";
 import { STORAGE_KEYS } from "@/utils/constants";
 import Loader from "@/components/Loader";
+import { invalidateWorkoutsCache } from "@/hooks/useWorkouts";
+import { invalidateCategoriesCache } from "@/hooks/useCategories";
 
 export interface AuthContextType {
     user: User | null;
@@ -32,6 +34,9 @@ const clearLocalData = () => {
     clearServiceWorkerCaches();
     clearAllCheckedSets();
     removeKey(STORAGE_KEYS.activeSession);
+    // Caches mémoire au niveau module : la déconnexion ne recharge pas la page.
+    invalidateWorkoutsCache();
+    invalidateCategoriesCache();
 };
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {

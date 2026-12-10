@@ -46,6 +46,10 @@ export const formatDateTime = (iso: string): string => {
 export const formatDate = (date: Date = new Date()): string =>
     `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
 
+/** Date → `YYYY-MM-DD` en heure locale (`toISOString` donnerait la date UTC). */
+export const toLocalIsoDate = (date: Date = new Date()): string =>
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+
 /** `YYYY-MM-DD` → `dd/MM/yyyy` (sans décalage de fuseau). */
 export const formatBirthDate = (value: string | null | undefined): string => {
     if (!value) return "-";

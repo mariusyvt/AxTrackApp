@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "lucide-react": "^0.575.0",
-    "next": "16.1.6",
+    "next": "16.5.1",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "sass": "^1.97.3"
@@ -26,7 +26,7 @@
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.1.0",
     "eslint": "^9",
-    "eslint-config-next": "16.1.6",
+    "eslint-config-next": "16.5.1",
     "jsdom": "^29.1.1",
     "typescript": "^5",
     "vitest": "^4.1.11"

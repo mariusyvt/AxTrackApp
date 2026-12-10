@@ -1,8 +1,8 @@
 "use client";
 
-import { FormEvent, Suspense, useState } from "react";
+import { FormEvent, Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CircleAlert, CircleCheck, Mail } from "lucide-react";
 import { resendVerification, signIn } from "@/api/services/auth.service";
 import { getErrorMessage } from "@/api/config/api.config";
@@ -14,12 +14,28 @@ import PasswordInput from "@/components/ui/PasswordInput";
 import AuthHeader from "@/components/auth/AuthHeader";
 import TwoFactorForm from "@/components/auth/TwoFactorForm";
 
+// Codes `?error=` renvoyés par `GET /auth/verify-email` (lien de vérification d'email).
+const VERIFICATION_ERRORS: Record<string, string> = {
+    no_token: "Le lien de vérification est incomplet. Copie le lien complet reçu par email.",
+    verification_failed: "Le lien de vérification est invalide ou a expiré.",
+};
+
 function SignInForm() {
     const { login } = useAuth();
     const { toast } = useFeedback();
+    const router = useRouter();
     const searchParams = useSearchParams();
-    const verified = searchParams.get("verified") === "true";
-    const verificationFailed = searchParams.get("error") === "verification_failed";
+    // Lus une seule fois : les paramètres sont retirés de l'URL pour ne pas réafficher le message.
+    const [verified] = useState(() => searchParams.get("verified") === "true");
+    const [verificationError] = useState(() => {
+        const code = searchParams.get("error");
+        return code ? (VERIFICATION_ERRORS[code] ?? VERIFICATION_ERRORS.verification_failed) : null;
+    });
+    const hasStatusParams = searchParams.has("verified") || searchParams.has("error");
+
+    useEffect(() => {
+        if (hasStatusParams) router.replace("/signin");
+    }, [hasStatusParams, router]);
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -97,10 +113,10 @@ function SignInForm() {
                     Ton email a été vérifié, tu peux te connecter.
                 </p>
             )}
-            {verificationFailed && (
+            {verificationError && (
                 <p className="banner banner--error" role="alert">
                     <CircleAlert size={18} aria-hidden="true" />
-                    Le lien de vérification est invalide ou a expiré.
+                    {verificationError}
                 </p>
             )}
 

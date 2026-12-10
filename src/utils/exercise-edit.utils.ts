@@ -143,11 +143,24 @@ export const buildExerciseEditPlan = (exercise: Exercise, form: ExerciseFormStat
     for (const [groupName, rows] of existing) {
         if (!kept.has(groupName)) for (const row of rows) ops.push({ type: "delete-row", kind: "supersets", rowId: row.id });
     }
+    // Renommages : l'API refuse un nom déjà porté (sans tenir compte de la casse). Si la cible est le nom actuel
+    // d'un autre superset (échange A ↔ B, chaîne A → B → C), on passe d'abord par un nom temporaire unique.
+    const renames = [...kept]
+        .map(([groupName, draft]) => ({ groupName, rowId: existing.get(groupName)![0].id, newName: draft.name.trim() }))
+        .filter((r) => r.newName !== r.groupName);
+    const viaTemp = renames.filter((r) =>
+        [...kept.keys()].some((other) => other !== r.groupName && other.toLowerCase() === r.newName.toLowerCase())
+    );
+    for (const r of viaTemp) {
+        ops.push({ type: "patch-row", kind: "supersets", rowId: r.rowId, payload: { name: `__axtrack_tmp_${r.rowId}` } });
+    }
+    for (const r of [...renames.filter((r) => !viaTemp.includes(r)), ...viaTemp]) {
+        ops.push({ type: "patch-row", kind: "supersets", rowId: r.rowId, payload: { name: r.newName } });
+    }
+
     for (const [groupName, draft] of kept) {
         const rows = existing.get(groupName)!;
         const before = initial.supersets.find((s) => s.originalName === groupName)!;
-        const newName = draft.name.trim();
-        if (newName !== groupName) ops.push({ type: "patch-row", kind: "supersets", rowId: rows[0].id, payload: { name: newName } });
         if (draft.weight !== before.weight || draft.reps !== before.reps) {
             const weight = parseWeight(draft.weight)!;
             const reps = parseIntStrict(draft.reps)!;
