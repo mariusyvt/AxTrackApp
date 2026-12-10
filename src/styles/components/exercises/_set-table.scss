@@ -43,6 +43,15 @@ $set-col: 40px;
     color: $white;
     font-size: $text-sm;
     font-weight: $weight-semibold;
+    // Masqué au repos : sinon ses bords rouges débordent d'un pixel sous la ligne (anticrénelage).
+    // Le délai laisse la ligne finir de se refermer avant de le cacher.
+    visibility: hidden;
+    transition: visibility 0s 200ms;
+  }
+
+  &--open &__delete {
+    visibility: visible;
+    transition-delay: 0s;
   }
 
   &__content {

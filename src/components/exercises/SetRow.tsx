@@ -88,7 +88,7 @@ export default function SetRow({ group, status, checked, getValue, onChange, onB
     const open = offset !== 0;
 
     return (
-        <li className={`set-row set-row--${status} ${checked ? "set-row--checked" : ""}`}>
+        <li className={`set-row set-row--${status} ${checked ? "set-row--checked" : ""} ${open ? "set-row--open" : ""}`}>
             <button
                 type="button"
                 className="set-row__delete"
