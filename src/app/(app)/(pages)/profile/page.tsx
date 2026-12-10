@@ -1,15 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { Lock, LogOut, Mail, MessageSquareMore, Trash, UserRound } from "lucide-react";
+import { Download, Lock, LogOut, Mail, MessageSquareMore, Trash, UserRound } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useFeedback } from "@/hooks/useFeedback";
+import { useIsStandalone } from "@/hooks/useIsStandalone";
 import MenuItem from "@/components/ui/MenuItem";
 import ProfileHeader from "@/components/profile/ProfileHeader";
+import { openInstallPrompt } from "@/components/InstallPrompt";
 
 export default function ProfilePage() {
     const { user, logout } = useAuth();
     const { confirm } = useFeedback();
+    const standalone = useIsStandalone();
 
     const handleLogout = async () => {
         const ok = await confirm({
@@ -33,6 +36,7 @@ export default function ProfilePage() {
             <div className="menu-group">
                 <MenuItem label="CGU, Politique de Confidentialité" icon={MessageSquareMore} href="/profile/cgu" />
                 <MenuItem label="Nous contacter" icon={Mail} href="/profile/contact" />
+                {!standalone && <MenuItem label="Installer l'application" icon={Download} onClick={openInstallPrompt} />}
             </div>
 
             <div className="stack">

@@ -17,7 +17,8 @@ Ce dépôt contient le front, une **Progressive Web App Next.js** installable su
   - chrono persistant, qui survit au rechargement.
 - **Fin de séance** : durée, charge soulevée, volume, difficulté, enregistrement dans l'historique.
 - **Profil** : données personnelles, changement de mot de passe, contact, déconnexion, suppression du compte.
-- **PWA** : installable, plein écran, safe areas iOS, page hors ligne.
+- **PWA** : installable (feuille « Ajouter à l'écran d'accueil » adaptée au navigateur), plein écran, safe areas iOS, page hors ligne.
+- **Landing** : sur ordinateur et tablette, une page de présentation avec un QR code remplace l'app (choix fait par le middleware selon l'User-Agent).
 
 ## Stack
 
@@ -36,7 +37,7 @@ Ce dépôt contient le front, une **Progressive Web App Next.js** installable su
 ```
 src/
 ├── api/          client HTTP (config/) et services par domaine (services/)
-├── app/          routes App Router : (auth), (pages), offline, layout, AppShell
+├── app/          routes App Router : landing, (app)/{(auth), (pages), offline, AppShell}, layout
 ├── components/   composants UI génériques (ui/) et métier (workouts/, exercises/…)
 ├── context/      AuthContext, WorkoutSessionContext (chrono), FeedbackContext
 ├── hooks/        useAuth, useWorkouts, useExercise…
@@ -63,6 +64,7 @@ cp .env.example .env.local
 | Variable | Exemple | Rôle |
 |---|---|---|
 | `NEXT_PUBLIC_API_URL` | `http://localhost:4000` | URL de base de l'API, injectée au build |
+| `NEXT_PUBLIC_APP_URL` (optionnelle) | `https://app.axtrack.fr` | URL publique de l'app, encodée dans le QR code de la landing au build. Sans elle, le QR code est généré dans le navigateur à partir de l'origine courante. |
 
 > Ne commitez jamais de fichier `.env*` : seul `.env.example` est versionné.
 
@@ -104,12 +106,17 @@ Les tests couvrent :
 - les utilitaires (jours, durée, parsing du poids, totaux, difficulté, regroupement des séries) ;
 - la génération du payload de création d'exercice ;
 - les hooks utilisés hors de leur provider ;
-- la visibilité de la barre de navigation.
+- la visibilité de la barre de navigation ;
+- le choix app / landing selon l'appareil, la détection du navigateur pour l'installation, l'URL du QR code.
 
 ## Installer la PWA
 
 - **iPhone (Safari)** : bouton **Partager**, puis **Sur l'écran d'accueil**.
 - **Android (Chrome)** : menu **⋮**, puis **Installer l'application**.
+
+Sur smartphone, une feuille d'instructions s'ouvre automatiquement (une fois tous les 14 jours au plus), et reste accessible depuis **Profil → Installer l'application**. Voir [docs/PWA.md](docs/PWA.md#installation--ajouter-à-lécran-daccueil-).
+
+Sur ordinateur, l'app affiche la landing. Pour tester l'app en local, activer la barre d'outils mobile des DevTools de Chrome (elle change l'User-Agent) puis recharger la page. `/landing` est accessible directement sur tous les appareils.
 
 L'application s'ouvre alors en plein écran, sans barre d'adresse. Le service worker n'est enregistré qu'en production (`npm run build && npm start` ou Docker).
 

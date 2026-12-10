@@ -7,6 +7,7 @@ import { FeedbackProvider } from "@/context/FeedbackContext";
 import { WorkoutSessionProvider } from "@/context/WorkoutSessionContext";
 import { useAuth } from "@/hooks/useAuth";
 import BottomNavbar, { isBottomNavHidden } from "@/components/BottomNavbar";
+import InstallPrompt from "@/components/InstallPrompt";
 
 function LayoutContent({ children }: { children: React.ReactNode }) {
     const { isAuthenticated } = useAuth();
@@ -17,6 +18,7 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
         <div className={`app ${withNav ? "app--with-nav" : ""}`}>
             {children}
             {isAuthenticated && <BottomNavbar />}
+            <InstallPrompt />
         </div>
     );
 }

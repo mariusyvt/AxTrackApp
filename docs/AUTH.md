@@ -39,12 +39,12 @@ La session vit sur le domaine de l'API : elle n'est **pas lisible** par le serve
 
 | Groupe | Fichier | Règle |
 |---|---|---|
-| `(auth)` | `src/app/(auth)/layout.tsx` | Si connecté, redirection vers `/`, sauf `/reset-password` et `/verify-email` (liens reçus par email). |
-| `(pages)` | `src/app/(pages)/layout.tsx` | Si non connecté, redirection vers `/signin`. |
+| `(auth)` | `src/app/(app)/(auth)/layout.tsx` | Si connecté, redirection vers `/`, sauf `/reset-password` et `/verify-email` (liens reçus par email). |
+| `(pages)` | `src/app/(app)/(pages)/layout.tsx` | Si non connecté, redirection vers `/signin`. |
 
-`src/middleware.ts` est volontairement **passif** (`NextResponse.next()`), comme dans Fylt. Lire un cookie posé par un autre domaine produirait de fausses redirections et des boucles.
+`src/middleware.ts` ne fait **aucune** vérification d'authentification, comme dans Fylt. Lire un cookie posé par un autre domaine produirait de fausses redirections et des boucles. Il choisit seulement entre l'app (smartphone) et la landing (ordinateur, tablette) d'après l'User-Agent (voir [ARCHITECTURE.md](ARCHITECTURE.md#smartphone--ordinateur--middleware-et-landing)). Les liens reçus par email (`/verify-email`, `/reset-password`, `/email-change`) ne sont jamais réécrits.
 
-> Next 16 signale que la convention `middleware` est dépréciée au profit de `proxy`. Le fichier pourra être renommé, ou supprimé puisqu'il ne fait rien.
+> Next 16 signale que la convention `middleware` est dépréciée au profit de `proxy`. Le fichier pourra être renommé en `proxy.ts`.
 
 ## Gestion des 401
 

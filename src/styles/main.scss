@@ -17,6 +17,7 @@
 
 @use 'components/loader';
 @use 'components/bottom-navbar';
+@use 'components/install-prompt';
 @use 'components/home/week-days';
 @use 'components/workouts/workout-card';
 @use 'components/workouts/session';
@@ -29,6 +30,7 @@
 @use 'pages/home';
 @use 'pages/profile';
 @use 'pages/offline';
+@use 'pages/landing';
 
 *,
 *::before,

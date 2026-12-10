@@ -1,10 +1,21 @@
-import { NextResponse } from "next/server";
+import { NextResponse, userAgent, type NextRequest } from "next/server";
+import { shouldShowLanding } from "@/utils/device.utils";
 
-// La session est émise par l'API (cookie httpOnly sur le domaine de l'API) et n'est pas
-// lisible depuis l'origine Next.js : une redirection basée sur ce cookie serait fausse
-// et provoquerait des boucles. La session est donc vérifiée côté client (AuthContext).
-export function middleware() {
-    return NextResponse.next();
+// Aucune redirection d'authentification ici : la session est émise par l'API (cookie httpOnly
+// sur le domaine de l'API), illisible depuis l'origine Next.js. Elle est vérifiée côté client (AuthContext).
+// Le middleware choisit seulement entre l'app (smartphones) et la landing (ordinateurs, tablettes).
+export function middleware(request: NextRequest) {
+    const { device } = userAgent(request);
+    const { pathname, search } = request.nextUrl;
+
+    const response = shouldShowLanding(pathname, device.type)
+        ? NextResponse.rewrite(new URL(`/landing${search}`, request.url))
+        : NextResponse.next();
+    // Même URL, contenu différent selon l'appareil : un cache partagé ne doit pas les mélanger.
+    // Next réécrit `Vary` pour les pages App Router, d'où le `Cache-Control: private` (lui conservé).
+    response.headers.set("Vary", "User-Agent");
+    response.headers.set("Cache-Control", "private, no-cache");
+    return response;
 }
 
 export const config = {

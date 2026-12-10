@@ -21,29 +21,36 @@
     │       ├── workout.service.ts    /workouts, /workouts/:id/sessions
     │       └── exercise.service.ts   /workouts/:id/exercises, /exercises/:id/*
     ├── app/
-    │   ├── layout.tsx                polices, metadata, viewport, providers
-    │   ├── AppShell.tsx              bottom navbar et enregistrement du SW (prod)
-    │   ├── (auth)/                   signin, signup, forgot-password, reset-password, verify-email
-    │   ├── (pages)/                  écrans connectés (garde d'authentification dans layout.tsx)
-    │   │   ├── page.tsx              accueil
-    │   │   ├── workouts/…            liste, création, détail, édition, ajout d'exercice, fin de séance
-    │   │   ├── exercises/[exerciseId] détail d'exercice (écran d'entraînement)
-    │   │   ├── exercises/[exerciseId]/edit modification d'exercice
-    │   │   └── profile/…             profil, informations, mot de passe, contact, suppression
-    │   └── offline/page.tsx          page hors ligne (précachée par le SW)
+    │   ├── layout.tsx                layout racine : html/body, polices, metadata, viewport, scripts inline
+    │   ├── head-scripts.ts           scripts inline du <head> (viewport-fit iOS, capture beforeinstallprompt)
+    │   ├── landing/page.tsx          landing ordinateur/tablette (statique, hors AppShell)
+    │   └── (app)/                    application mobile
+    │       ├── layout.tsx            .status-bar + AppShell
+    │       ├── AppShell.tsx          providers, bottom navbar, InstallPrompt, enregistrement du SW (prod)
+    │       ├── (auth)/               signin, signup, forgot-password, reset-password, verify-email, email-change
+    │       ├── (pages)/              écrans connectés (garde d'authentification dans layout.tsx)
+    │       │   ├── page.tsx          accueil
+    │       │   ├── workouts/…        liste, création, détail, édition, ajout d'exercice, fin de séance
+    │       │   ├── exercises/[exerciseId] détail d'exercice (écran d'entraînement)
+    │       │   ├── exercises/[exerciseId]/edit modification d'exercice
+    │       │   └── profile/…         profil, informations, mot de passe, contact, suppression
+    │       └── offline/page.tsx      page hors ligne (précachée par le SW)
     ├── components/
     │   ├── ui/                       primitives (PageHeader, Section, Field, OptionCard, MenuItem, sheet, dialog…)
     │   ├── icons/                    SVG maison (Hand, DumbellCross)
     │   ├── auth/ home/ workouts/ exercises/   composants métier
+    │   ├── landing/                  statut de vérification et QR code de la landing
     │   ├── BottomNavbar.tsx
+    │   ├── InstallPrompt.tsx         feuille « Ajouter à l'écran d'accueil » (voir PWA.md)
     │   └── Loader.tsx
     ├── context/
     │   ├── AuthContext.tsx           utilisateur courant, login, logout, setUser
     │   ├── WorkoutSessionContext.tsx séance en cours et chrono (localStorage)
     │   └── FeedbackContext.tsx       confirm(), alert(), prompt(), toast()
     ├── hooks/                        useAuth, useFeedback, useWorkoutSession, useWorkouts,
-    │                                 useWorkout, useExercise, useCategories, useCheckedSets
-    ├── middleware.ts                 passif (voir AUTH.md)
+    │                                 useWorkout, useExercise, useCategories, useCheckedSets,
+    │                                 useIsStandalone
+    ├── middleware.ts                 choix app (smartphone) / landing (ordinateur, tablette), voir plus bas
     ├── styles/                       Sass global (voir STYLEGUIDE.md)
     ├── types/                        types des réponses et payloads de l'API
     ├── utils/                        fonctions pures, testées
@@ -58,7 +65,7 @@ service (fetch) → hook (état) → page (affichage) → composants
 
 1. **Service** (`src/api/services/*.service.ts`) : fonctions asynchrones sans état. Elles appellent `apiFetchJson` et renvoient `data`, typé.
 2. **Hook** (`src/hooks/use*.ts`) : expose `{ data, loading, error, refresh }`. `refresh(silent)` recharge sans repasser en chargement, après une mutation.
-3. **Page** (`src/app/(pages)/…/page.tsx`, composant client) :
+3. **Page** (`src/app/(app)/(pages)/…/page.tsx`, composant client) :
    - combine les hooks ;
    - déclenche les mutations via les services ;
    - affiche les retours via `useFeedback()` (toast, confirmation).
@@ -76,8 +83,22 @@ Les mutations fréquentes (poids et reps d'une série) sont **optimistes** :
 |---|---|
 | `axtrack.active-session` | `{ workoutId, startedAt, … }` de la séance en cours |
 | `axtrack.checked.<exerciseId>` | ids des séries cochées |
+| `axtrack.install-prompt.dismissed-at` | horodatage du dernier « Plus tard » de la feuille d'installation (conservé à la déconnexion) |
 
 Aucun token n'est stocké côté client : la session repose uniquement sur le cookie httpOnly (voir [AUTH.md](AUTH.md)).
+
+### Smartphone / ordinateur : middleware et landing
+
+L'app ne s'utilise que sur smartphone. `src/middleware.ts` lit l'User-Agent (`userAgent()` de `next/server`) :
+
+- `device.type === "mobile"` → requête inchangée (app) ;
+- sinon (ordinateur, tablette, iPad qui s'annonce comme un Mac, UA inconnu) → `rewrite` vers `/landing`, même URL et même query string.
+
+Restent accessibles sur tous les appareils (liens ouverts depuis un email) : `/verify-email`, `/reset-password`, `/email-change`, `/offline`, `/landing`, ainsi que les fichiers statiques. La liste et la décision sont dans `shouldShowLanding()` (`src/utils/device.utils.ts`, testée).
+
+Le contenu d'une même URL dépend donc de l'appareil. Le middleware pose `Vary: User-Agent`, mais Next le remplace sur les pages App Router. Il pose donc aussi `Cache-Control: private, no-cache`, que Next conserve : aucun cache partagé ne mélange les deux versions.
+
+La landing est **structurellement** séparée de l'app : le layout racine ne contient que html/body/polices. `AppShell` (AuthProvider, service worker, BottomNavbar) et `.status-bar` ne sont montés que par `src/app/(app)/layout.tsx`. Ce choix ne dépend pas de `usePathname()`, qui renvoie l'URL d'origine en cas de rewrite. Sur la landing, `?verified=true` et `?error=…` (redirections de l'API après un lien de vérification) affichent un message.
 
 ## Conventions
 
@@ -104,7 +125,7 @@ Aucun token n'est stocké côté client : la session repose uniquement sur le co
 
 ## Ajouter un écran
 
-1. Créer `src/app/(pages)/ma-route/page.tsx` (`"use client"`). La garde d'authentification est héritée de `(pages)/layout.tsx`.
+1. Créer `src/app/(app)/(pages)/ma-route/page.tsx` (`"use client"`). La garde d'authentification est héritée de `(pages)/layout.tsx`.
 2. Si de nouvelles données sont nécessaires :
    - ajouter le type dans `src/types/` ;
    - ajouter la fonction dans le service du domaine ;

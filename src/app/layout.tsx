@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import "@/styles/main.scss";
-import AppShell from "./AppShell";
+import { INSTALL_CAPTURE_SCRIPT, VIEWPORT_FIT_SCRIPT } from "./head-scripts";
 
 const inter = Inter({
     subsets: ["latin"],
@@ -47,21 +47,23 @@ export const metadata: Metadata = {
     },
 };
 
+// Pas de viewportFit ici : "cover" est ajouté sur iOS seulement, par VIEWPORT_FIT_SCRIPT.
 export const viewport: Viewport = {
     width: "device-width",
     initialScale: 1,
-    viewportFit: "cover",
     themeColor: "#1A1A1A",
     colorScheme: "dark",
 };
 
+// Coquille commune : l'app (providers, SW, navigation) est montée par (app)/layout.tsx, pas par la landing.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
         <html lang="fr" className={`${inter.variable} ${mango.variable}`}>
-            <body>
-                <div className="status-bar" aria-hidden="true" />
-                <AppShell>{children}</AppShell>
-            </body>
+            <head>
+                <script dangerouslySetInnerHTML={{ __html: VIEWPORT_FIT_SCRIPT }} />
+                <script dangerouslySetInnerHTML={{ __html: INSTALL_CAPTURE_SCRIPT }} />
+            </head>
+            <body>{children}</body>
         </html>
     );
 }

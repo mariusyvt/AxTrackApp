@@ -7,7 +7,7 @@ Le front est livré sous forme d'**image Docker Next.js standalone**, derrière 
 Le build se fait en trois étapes, sur `node:22-bookworm-slim` :
 
 1. **deps** : `npm ci`.
-2. **builder** : `npm run build`. L'argument de build `NEXT_PUBLIC_API_URL` est **figé dans le bundle**. Il faut donc reconstruire l'image si l'URL de l'API change.
+2. **builder** : `npm run build`. Les arguments de build `NEXT_PUBLIC_API_URL` et `NEXT_PUBLIC_APP_URL` (URL du QR code de la landing, optionnelle) sont **figés dans le bundle**. Il faut donc reconstruire l'image si l'URL de l'API change.
 3. **runner** :
    - copie de `.next/standalone`, `.next/static` et `public` ;
    - exécution en utilisateur `node`, non root, sur le port 3000 ;
@@ -41,7 +41,7 @@ docker run --rm -p 3000:3000 axtrack-frontend
 | Variable | Exemple | Rôle |
 |---|---|---|
 | `NEXT_PUBLIC_API_URL` | `https://api.axtrack.fr` | URL publique de l'API, passée en argument de build |
-| `APP_DOMAIN` | `app.axtrack.fr` | Domaine servi par Traefik |
+| `APP_DOMAIN` | `app.axtrack.fr` | Domaine servi par Traefik. Également passé au build sous la forme `NEXT_PUBLIC_APP_URL=https://${APP_DOMAIN}` (QR code de la landing) |
 
 Côté API, il faut ajouter `https://${APP_DOMAIN}` à `CORS_ORIGINS` et servir l'API en HTTPS, avec des cookies `Secure`. Voir [AUTH.md](AUTH.md).
 

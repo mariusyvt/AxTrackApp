@@ -1,0 +1,69 @@
+@use "../variables" as *;
+
+// Contenu de la fiche « Ajouter à l'écran d'accueil » (dans un BottomSheet).
+.install-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+
+  &__text {
+    font-size: $text-sm;
+    color: $muted;
+    line-height: 1.45;
+    text-align: center;
+  }
+
+  &__steps {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-2;
+  }
+
+  &__step {
+    display: flex;
+    align-items: center;
+    gap: $spacing-3;
+    padding: $spacing-3;
+    border-radius: $radius-md;
+    background: $background;
+    border: 1px solid $border;
+  }
+
+  &__step-number {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: $card-raised;
+    color: $text-strong;
+    font-size: $text-sm;
+    font-weight: $weight-semibold;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__step-text {
+    font-size: $text-base;
+    color: $text-strong;
+    line-height: 1.45;
+  }
+
+  &__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin: 0 2px;
+    vertical-align: middle;
+    border-radius: 8px;
+    background: $card-raised;
+    color: $text-strong;
+  }
+
+  &__note {
+    font-size: $text-sm;
+    color: $muted;
+    line-height: 1.45;
+  }
+}
