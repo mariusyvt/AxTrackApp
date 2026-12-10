@@ -1,5 +1,5 @@
 import { CreateExercisePayload, CreateSettingPayload, ExerciseType } from "@/types/exercise.types";
-import { MAX_REPS, MAX_WEIGHT, parseDurationInput, parseIntStrict, parseWeight } from "@/utils/format.utils";
+import { MAX_REPS, MAX_WEIGHT, parseDurationInput, parseIntStrict, parseWeight, sanitizeDurationInput } from "@/utils/format.utils";
 
 /** Réglages machine proposés à la création (valeur entière 0–10). */
 export const MACHINE_SETTINGS = [
@@ -76,10 +76,10 @@ export const createEmptyExerciseForm = (): ExerciseFormState => ({
     settings: Object.fromEntries(MACHINE_SETTINGS.map((n) => [n, { enabled: false, value: 0 }])),
 });
 
-/** « Créer » est actif dès que nom, séries, poids et reps sont renseignés (durée : nom, séries et durée, poids optionnel). */
+/** « Créer » est actif dès que nom, séries, poids et reps sont renseignés (durée : nom et séries, poids et durée optionnels). */
 export const canSubmitExerciseForm = (form: ExerciseFormState): boolean => {
     if (form.name.trim() === "" || form.sets.trim() === "") return false;
-    if (form.type === "duration") return form.duration.trim() !== "";
+    if (form.type === "duration") return true;
     return form.weight.trim() !== "" && form.reps.trim() !== "";
 };
 
@@ -154,8 +154,9 @@ export const buildExercisePayload = (form: ExerciseFormState): BuildExerciseResu
     if (form.type === "duration") {
         const weight = form.weight.trim() ? parseWeightField(form.weight, "Exercice") : 0;
         if (typeof weight === "string") return { error: weight };
-        const duration = parseDurationInput(form.duration);
-        if (duration === null || duration < 1) return { error: "Veuillez renseigner une durée (ex. 1:30)" };
+        const durationRaw = sanitizeDurationInput(form.duration);
+        const duration = durationRaw ? parseDurationInput(durationRaw) : 0;
+        if (duration === null) return { error: "Durée invalide (ex. 1:30)" };
         const gripError = validateGrip(form);
         if (gripError) return { error: gripError };
         return {

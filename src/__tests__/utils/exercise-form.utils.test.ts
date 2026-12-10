@@ -94,9 +94,15 @@ describe("exercice en durée", () => {
     const duration = (patch: Partial<ExerciseFormState> = {}) =>
         form({ name: "Planche", type: "duration", weight: "", reps: "", duration: "1:30", ...patch });
 
-    it("« Créer » actif sans poids ni reps, mais pas sans durée", () => {
+    it("« Créer » actif avec seulement nom et séries (poids et durée optionnels)", () => {
         expect(canSubmitExerciseForm(duration())).toBe(true);
-        expect(canSubmitExerciseForm(duration({ duration: "" }))).toBe(false);
+        expect(canSubmitExerciseForm(duration({ duration: "" }))).toBe(true);
+        expect(canSubmitExerciseForm(duration({ duration: "", sets: "" }))).toBe(false);
+    });
+
+    it("durée vide → 0 seconde", () => {
+        expect(buildExercisePayload(duration({ duration: "" })).payload?.sets.duration_seconds).toBe(0);
+        expect(buildExercisePayload(duration({ duration: "0:00" })).payload?.sets.duration_seconds).toBe(0);
     });
 
     it("poids optionnel (0 par défaut), durée en secondes", () => {
@@ -106,13 +112,12 @@ describe("exercice en durée", () => {
         expect(buildExercisePayload(duration({ weight: "10" })).payload?.sets.weight).toBe(10);
     });
 
-    it("ignore dégressif et supersets, refuse une durée nulle", () => {
+    it("ignore dégressif et supersets", () => {
         const result = buildExercisePayload(
             duration({ dropEnabled: true, dropWeight: "1", dropReps: "1", supersets: [{ name: "X", weight: "1", reps: "1" }] })
         );
         expect(result.payload?.drop_sets).toBeUndefined();
         expect(result.payload?.supersets).toBeUndefined();
-        expect(buildExercisePayload(duration({ duration: "0:00" })).error).toBeDefined();
     });
 });
 

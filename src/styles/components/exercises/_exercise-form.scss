@@ -183,3 +183,8 @@
 .metric-grid--full {
   grid-template-columns: minmax(0, 1fr);
 }
+
+// Exercice en durée : séries (obligatoire) en pleine largeur, lest et durée facultatifs dessous.
+.metric-grid--lead > :first-child {
+  grid-column: 1 / -1;
+}

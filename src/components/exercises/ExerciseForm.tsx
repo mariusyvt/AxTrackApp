@@ -194,13 +194,14 @@ export default function ExerciseForm({ workoutId, exercise: initialExercise }: E
 
     const setsSection = (
         <Section title="Séries">
-            <div className="metric-grid">
+            <div className={isDuration ? "metric-grid metric-grid--2 metric-grid--lead" : "metric-grid"}>
                 <MetricInput id="sets" label="Séries" value={form.sets} onChange={(v) => set({ sets: sanitizeIntInput(v, 2) })} />
                 <MetricInput
                     id="weight"
                     label={isDuration ? "Lest" : "Poids"}
                     unit="kg"
                     mode="decimal"
+                    optional={isDuration}
                     value={form.weight}
                     onChange={(v) => set({ weight: sanitizeWeightInput(v) })}
                 />
@@ -209,7 +210,7 @@ export default function ExerciseForm({ workoutId, exercise: initialExercise }: E
                         id="duration"
                         label="Durée"
                         unit="min"
-                        placeholder="0:00"
+                        optional
                         value={form.duration}
                         onChange={(v) => set({ duration: sanitizeDurationInput(v) })}
                     />
@@ -223,7 +224,7 @@ export default function ExerciseForm({ workoutId, exercise: initialExercise }: E
     const restSection = (
         <Section title="Repos">
             <div className="metric-grid metric-grid--full">
-                <MetricInput id="rest" label="Entre les séries" unit="min" placeholder="0:00" value={form.rest} onChange={(v) => set({ rest: sanitizeDurationInput(v) })} />
+                <MetricInput id="rest" label="Entre les séries" unit="min" optional value={form.rest} onChange={(v) => set({ rest: sanitizeDurationInput(v) })} />
             </div>
         </Section>
     );

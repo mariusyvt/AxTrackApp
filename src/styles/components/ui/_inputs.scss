@@ -108,6 +108,12 @@
     background: $background;
   }
 
+  // Champ facultatif : plus discret (fond de page, bordure légère).
+  &--optional {
+    background: transparent;
+    border-color: $border;
+  }
+
   &__label {
     font-size: $text-xs;
     font-weight: $weight-medium;
