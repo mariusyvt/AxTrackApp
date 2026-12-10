@@ -77,6 +77,9 @@ describe("buildExercisePayload", () => {
         expect(buildExercisePayload(form({ sets: "0" })).error).toMatch(/entre 1 et 50/);
         expect(buildExercisePayload(form({ sets: "51" })).error).toMatch(/entre 1 et 50/);
         expect(buildExercisePayload(form({ sets: "50" })).payload?.sets.count).toBe(50);
+        const cardio = { name: "Pompes", type: "duration" as const };
+        expect(buildExercisePayload(form({ ...cardio, sets: "999" })).payload?.sets.count).toBe(999);
+        expect(buildExercisePayload(form({ ...cardio, sets: "1000" })).error).toMatch(/entre 1 et 999/);
         expect(buildExercisePayload(form({ weight: "10000" })).error).toMatch(/poids invalide/);
         expect(buildExercisePayload(form({ weight: "9999,99" })).payload?.sets.weight).toBe(9999.99);
         expect(buildExercisePayload(form({ reps: "1001" })).error).toMatch(/reps invalide/);

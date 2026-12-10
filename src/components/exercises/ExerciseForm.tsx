@@ -15,6 +15,7 @@ import {
     ExerciseFormState,
     MACHINE_SETTINGS,
     MAX_SUPERSETS,
+    maxSetCount,
     SupersetDraft,
     validateSupersets,
 } from "@/utils/exercise-form.utils";
@@ -195,7 +196,7 @@ export default function ExerciseForm({ workoutId, exercise: initialExercise }: E
     const setsSection = (
         <Section title="Séries">
             <div className={isDuration ? "metric-grid metric-grid--2 metric-grid--lead" : "metric-grid"}>
-                <MetricInput id="sets" label="Séries" value={form.sets} onChange={(v) => set({ sets: sanitizeIntInput(v, 2) })} />
+                <MetricInput id="sets" label="Séries" value={form.sets} onChange={(v) => set({ sets: sanitizeIntInput(v, String(maxSetCount(form.type)).length) })} />
                 <MetricInput
                     id="weight"
                     label={isDuration ? "Lest" : "Poids"}

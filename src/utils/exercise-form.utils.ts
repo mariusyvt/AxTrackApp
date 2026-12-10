@@ -13,6 +13,10 @@ export const MACHINE_SETTINGS = [
 export const GRIP_SETTING_NAME = "Réglage Prise";
 export const MAX_SUPERSETS = 5;
 export const MAX_SET_COUNT = 50;
+/** Exercice en durée (cardio : 100 pompes en 100 séries…) ; limite de l'API. */
+export const MAX_DURATION_SET_COUNT = 999;
+
+export const maxSetCount = (type: ExerciseType): number => (type === "duration" ? MAX_DURATION_SET_COUNT : MAX_SET_COUNT);
 /** Temps de repos : 60:00 maximum (limite de l'API). */
 export const MAX_REST_SECONDS = 3600;
 
@@ -143,8 +147,9 @@ export const buildExercisePayload = (form: ExerciseFormState): BuildExerciseResu
     if (name.length > 100) return { error: "Le nom de l'exercice doit faire 100 caractères maximum" };
 
     const count = parseIntStrict(form.sets);
-    if (count === null || count < 1 || count > MAX_SET_COUNT) {
-        return { error: `Le nombre de sets doit être compris entre 1 et ${MAX_SET_COUNT}` };
+    const maxCount = maxSetCount(form.type);
+    if (count === null || count < 1 || count > maxCount) {
+        return { error: `Le nombre de séries doit être compris entre 1 et ${maxCount}` };
     }
 
     const rest = parseRestInput(form.rest);
